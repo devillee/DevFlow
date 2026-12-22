@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Automate Me 习惯沉淀为技能"
+  short_description: "将你的偏好和工作方式沉淀为个人 -mode 技能（可参考近期对话）"
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Maintain Formal Verification Skill 维护形式化验证技能"
+  short_description: "代码改动后更新模型并重跑，区分失败源于验证过期还是代码 Bug"
+
+policy:
+  allow_implicit_invocation: false

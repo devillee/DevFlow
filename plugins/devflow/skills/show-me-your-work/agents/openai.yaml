@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Show Me Your Work 决策留痕"
+  short_description: "长任务或无人值守时用 TSV 逐条记录决策、原因、证据与结果"
+
+policy:
+  allow_implicit_invocation: false

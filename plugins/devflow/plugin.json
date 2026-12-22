@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "devflow",
+  "version": "0.3.4",
+  "description": "Engineering workflows for Codex with reproducible investigation, design, implementation and verification.",
+  "license": "MIT",
+  "keywords": ["devflow", "engineering", "debugging", "verification", "review"],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/setup/SKILL.md",
+      "interface": {
+        "displayName": "devflow",
+        "logo": "./assets/devflow.svg",
+        "composerIcon": "./assets/devflow.svg",
+        "shortDescription": "Engineering workflows",
+        "longDescription": "Choose a workflow for the task, from a read-only investigation to a verified change. Trace decisions back to code, commands, measurements and observable behavior.",
+        "category": "Developer Tools",
+        "defaultPrompt": [
+          "$devflow:mode Trace the cause of this issue. Start with a reproducible case.",
+          "$devflow:mode Explain how this part of the system works. Keep the investigation read-only.",
+          "$devflow:help Which workflow fits this task?"
+        ]
+      }
+    }
+  }
+}

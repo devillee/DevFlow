@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Create Verification Skill 创建验收技能"
+  short_description: "为项目生成按真实用户操作路径验证 UI、CLI 或服务的本地技能"
+
+policy:
+  allow_implicit_invocation: false

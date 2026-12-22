@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Test Behavior Not Implementation 测行为不测实现"
+  short_description: "测试断言外部可观察行为，确保行为出错必挂、仅重构内部时仍通过"
+
+policy:
+  allow_implicit_invocation: false

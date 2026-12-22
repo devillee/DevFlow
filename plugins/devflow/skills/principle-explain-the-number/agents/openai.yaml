@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Explain The Number 搞清指标来源"
+  short_description: "采信或汇报性能指标前，先查清瓶颈并避免测错对象"
+
+policy:
+  allow_implicit_invocation: false

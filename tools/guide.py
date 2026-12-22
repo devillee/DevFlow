@@ -1,0 +1,120 @@
+"""Translate installation help, examples and links. Never applied to engineering procedures."""
+
+import json
+import re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1] / "codex"
+ENTRIES = json.loads((HERE / "entries.json").read_text())
+ALIASES = ENTRIES["aliases"]
+SKILLS = {ALIASES.get(name, {}).get("name", name) for name in ENTRIES["skills"]}
+
+
+def display(text):
+    for original, name in ALIASES.items():
+        text = text.replace(original, name["name"])
+    text = re.sub(r"\b(?:[Pp]oteto(?!-agent)|[Pp]stack)\b", "devflow", text)
+    text = text.replace(
+        "~/.cursor/rules/devflow-models.mdc", "$CODEX_HOME/devflow-models.md"
+    )
+    text = text.replace(".cursor/skills", ".agents/skills")
+    text = re.sub(r"(?<![\w./-])/verify-<app>", "$verify-<app>", text)
+    return re.sub(
+        r"(?<![\w./:-])/([a-z][a-z0-9-]*)\b",
+        lambda m: "$devflow:" + m[1] if m[1] in SKILLS else m[0],
+        text,
+    )
+
+
+def help_for_codex(body):
+    body = re.sub(r"(?m)^\| .*?\(\.\./make-bot-ui/SKILL\.md\).*\n", "", body)
+    body = re.sub(
+        r'(?m)^- "(?:babysit this pr|land the stack|full autopilot on this queue)".*\n',
+        "",
+        body,
+    )
+    body = body.replace(
+        "covers opening, babysitting, and landing a PR.",
+        "covers local delivery. Every Gerrit push requires explicit user confirmation of the exact destination and commits.",
+    ).replace(
+        "Fix a misbehaving skill in its own PR",
+        "Fix a misbehaving skill as a separate change",
+    )
+    body = body.replace(
+        "a Custom Mode keeps it on", "they can explicitly invoke the mode for each task"
+    )
+    body = body.replace(
+        "1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar.",
+        "1. From the local marketplace directory, run `codex plugin marketplace add .` once, then `codex plugin add devflow@devflow-local`. Start a new chat.",
+    )
+    body = body.replace("Cursor's Plan Mode", "Codex plan mode")
+    body = body.replace("`/loop` needs", "The loop needs")
+    body = body.replace(
+        'spawn it with `subagent_type: "poteto-agent"`',
+        "use the poteto-agent instructions through the Codex adapter",
+    )
+    body = body.replace(
+        "It was started with Enter. Start it as a Custom Mode, or start each task with",
+        "Start each new task with",
+    )
+    body = body.replace(
+        "Typing `/principle-<name>`", "Typing `$devflow:principle-<name>`"
+    )
+    body = body.replace(
+        "Only `/setup-pstack` loads from the user's words.",
+        "Only `/setup-pstack` allows implicit selection.",
+    )
+    body = body.replace(
+        'Without `/poteto-mode`, a phrase such as "babysit this pr" can start Cursor\'s own skill for the same job instead. ',
+        "",
+    )
+    body = body.replace(
+        "give the user the file's public copy: `https://github.com/cursor/plugins/blob/main/pstack/` followed by its path.",
+        "link the actual installed file by its absolute path.",
+    )
+    body = re.sub(
+        r"(?ms)^pstack is built for Cursor,.*?(?=^## Start a task)",
+        "Refer to the [Codex adapter](../mode/references/codex.md) for runtime requirements.\n\n",
+        body,
+    )
+    body = re.sub(
+        r"(?ms)^Whether `/poteto-mode` stays on.*?Mid-chat,",
+        "Start each new task with `/poteto-mode`. Mid-chat,",
+        body,
+    )
+    body = re.sub(
+        r"(?ms)^Not in pstack:.*?(?=^## Playbooks)",
+        "The agent reads [deslop](../mode/references/deslop.md), [control-cli](../mode/references/control-cli.md) and [control-ui](../mode/references/control-ui.md) when needed. Use the [Codex adapter](../mode/references/codex.md) for scheduling and skill authoring.\n\n",
+        body,
+    )
+    # Help must work entirely from installed skills, without the source tutorials.
+    links = {
+        "skills and guide pages": "skills and workflow files",
+        "The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details.": "See [setup](../setup/instructions.md) for model selection.",
+        "[Guide page 2](../../docs/guide/02-poteto-mode.md)": "[The recipe file](references/recipes.md)",
+        "[Guide page 6](../../docs/guide/06-verify-and-ship.md)": "[Opening a PR](../mode/playbooks/opening-a-pr.md)",
+        "[Guide page 8](../../docs/guide/08-principles.md)": "[The principles index](../mode/instructions.md#principles)",
+        "[guide page 7](../../docs/guide/07-overnight.md)": "[Autonomous run](../mode/playbooks/autonomous-run.md)",
+        "[Guide page 10](../../docs/guide/10-recipes-and-pitfalls.md) has more pitfalls and the recipes worth copying.": "See [recipes](references/recipes.md) for examples.",
+        "[Guide page 9](../../docs/guide/09-make-it-yours.md) covers each of these.": "See [Authoring a skill](../mode/playbooks/authoring-a-skill.md) and [Eval](../mode/playbooks/eval.md).",
+    }
+    for old, new in links.items():
+        if body.count(old) != 1:
+            raise ValueError(f"Unexpected help reference: {old}")
+        body = body.replace(old, new)
+    return body
+
+
+def help_reference(text):
+    text = text.replace("/loop until done", "continue until done").replace(
+        "`/loop`", "the loop"
+    )
+    text = re.sub(
+        r"(?m)^- `/poteto-mode (?:open the pr|babysit this pr|land the stack|full autopilot|autopilot these changes).*\n",
+        "",
+        text,
+    ).replace(
+        "## Review and ship\n",
+        "## Review and deliver\n\n- `/poteto-mode prepare a local handoff. show the Gerrit review scope without pushing.`\n",
+    )
+    return display(text)

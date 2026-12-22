@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Sequence Verifiable Units 小步可验证"
+  short_description: "将多步改动与 PR 拆成独立可验证的小单元，逐个验完再推进"
+
+policy:
+  allow_implicit_invocation: false

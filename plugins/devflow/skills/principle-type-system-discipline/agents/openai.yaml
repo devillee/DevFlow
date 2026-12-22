@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Type System Discipline 严谨类型约束"
+  short_description: "用类型让非法状态无法表示，强化语义类型、边界解析与穷尽分支检查"
+
+policy:
+  allow_implicit_invocation: false

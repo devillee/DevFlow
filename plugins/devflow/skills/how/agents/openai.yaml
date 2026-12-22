@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:How 代码运行解析"
+  short_description: "讲清架构、运行流程和代码归属，适合改前梳理或定位分层（问动机用 why）"
+
+policy:
+  allow_implicit_invocation: false

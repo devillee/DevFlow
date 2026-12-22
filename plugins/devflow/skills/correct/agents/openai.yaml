@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Correct 根治重复错误"
+  short_description: "按架构→类型→lint→测试→文档顺序堵住反复踩的坑，并用历史错例验证"
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Help 使用帮助"
+  short_description: "说明 DevFlow 用法与配置，帮你选出合适的技能或流程"
+
+policy:
+  allow_implicit_invocation: false

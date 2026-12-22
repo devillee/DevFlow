@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Maintain Verification Skill 维护验收技能"
+  short_description: "结合源码审查与实机运行核对验收技能及功能清单，有变更才提交修正"
+
+policy:
+  allow_implicit_invocation: false

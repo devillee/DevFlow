@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Minimize Reader Load 降低阅读负担"
+  short_description: "减少调用层级与隐藏状态，合并单调用包装并收窄可变作用域"
+
+policy:
+  allow_implicit_invocation: false

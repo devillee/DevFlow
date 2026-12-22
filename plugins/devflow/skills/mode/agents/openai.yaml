@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Mode 工程工作流"
+  short_description: "按 DevFlow 工程流程推进任务，传入目标和所需验收证据即可"
+
+policy:
+  allow_implicit_invocation: false

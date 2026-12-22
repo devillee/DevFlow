@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Tdd 测试驱动开发"
+  short_description: "仅在明确要求 TDD/回归测试，或有低成本本地测试时先写失败测试"
+
+policy:
+  allow_implicit_invocation: false

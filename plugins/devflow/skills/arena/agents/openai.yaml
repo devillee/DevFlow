@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Arena 多方案竞选"
+  short_description: "并行生成多个方案，择优为底稿并融合其他方案的亮点"
+
+policy:
+  allow_implicit_invocation: false

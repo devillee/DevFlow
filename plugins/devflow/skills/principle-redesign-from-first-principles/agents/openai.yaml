@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Redesign From First Principles 第一性重设计"
+  short_description: "新需求融入既有设计时，从第一性原理重新审视整体方案"
+
+policy:
+  allow_implicit_invocation: false

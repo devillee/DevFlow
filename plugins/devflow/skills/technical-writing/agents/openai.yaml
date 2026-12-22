@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Technical Writing 技术写作规范"
+  short_description: "按 Diátaxis 与开发者写作标准，撰写或审校文档、RFC、PR 和提交说明"
+
+policy:
+  allow_implicit_invocation: false

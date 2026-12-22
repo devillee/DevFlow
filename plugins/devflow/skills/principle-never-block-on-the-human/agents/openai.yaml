@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Never Block On The Human 可逆操作直接做"
+  short_description: "可撤回的工作不必反复请示，先直接推进再同步结果"
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Attack The Premise 质疑前提"
+  short_description: "基于同一前提连续修复失败时，先写下并直接验证该前提"
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Architect 架构先行"
+  short_description: "写码前先定类型、接口和模块结构，并在实现过程中持续把关"
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Ketchup Video 视频速览进展"
+  short_description: "同进展速览，用带字幕的短视频概括经过，下方文字保留待决策项"
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Prove It Works 实证完工"
+  short_description: "交付前靠真实运行、查看实际值与 diff 验证，不止步于“编译通过”"
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Swarm 并行协作"
+  short_description: "同时派出多个子任务并行执行，汇总输出一份统一报告"
+
+policy:
+  allow_implicit_invocation: false

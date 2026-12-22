@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Separate Before Serializing Shared State 先隔离再串行"
+  short_description: "并发写冲突优先拆分隔离数据，确须共用时才在结构上串行化"
+
+policy:
+  allow_implicit_invocation: false

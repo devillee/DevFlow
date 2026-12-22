@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Ketchup 进展速览"
+  short_description: "用简明文字和小图总结上轮以来的变化，并列出待你拍板的事项"
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Sharpen 提示词加深"
+  short_description: "不扩范围、只挖深度，帮你重写得更聚焦、更扎实的提示词"
+
+policy:
+  allow_implicit_invocation: false

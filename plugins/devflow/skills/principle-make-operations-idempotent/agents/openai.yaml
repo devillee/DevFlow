@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Make Operations Idempotent 保障幂等性"
+  short_description: "命令与流程需兼容崩溃、重启和重试，确保重复执行仍收敛到同一状态"
+
+policy:
+  allow_implicit_invocation: false

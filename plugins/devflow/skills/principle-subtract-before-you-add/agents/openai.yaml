@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Subtract Before You Add 先减后加"
+  short_description: "新增或重构前先清理死代码、冗余校验和占位引用，在干净底座上开发"
+
+policy:
+  allow_implicit_invocation: false

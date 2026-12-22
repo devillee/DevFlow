@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Exhaust The Design Space 多原型比选"
+  short_description: "遇到无先例的交互或架构决策时，先做 2–3 个原型横向对比再定案"
+
+policy:
+  allow_implicit_invocation: false

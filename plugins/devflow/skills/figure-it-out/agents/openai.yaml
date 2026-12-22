@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Figure It Out 复杂任务攻坚"
+  short_description: "无现成流程时定制可复核方案，用假设验证循环推进并记录决策"
+
+policy:
+  allow_implicit_invocation: false

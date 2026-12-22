@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Interrogate 对抗式审查"
+  short_description: "多视角挑刺压力测试设计与改动，只保留经运行验证的真实问题"
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Encode Lessons In Structure 规则结构化"
+  short_description: "同一提醒出现第二次时，固化为 lint、校验或脚本，而非继续写文档"
+
+policy:
+  allow_implicit_invocation: false

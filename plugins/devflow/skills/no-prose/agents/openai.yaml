@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:No Prose 精简文本规则"
+  short_description: "将写给 AI 的硬规则转为代码、类型或检查，并筛除多余提示文本"
+
+policy:
+  allow_implicit_invocation: false

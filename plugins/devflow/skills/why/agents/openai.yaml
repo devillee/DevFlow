@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Why 设计原因追溯"
+  short_description: "结合引用解释设计动机、权衡、回归原因及阈值依据（看流程用 how）"
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Fix Root Causes 直修根因"
+  short_description: "调试时追到最早出错处修复，只为合法状态加防御判断"
+
+policy:
+  allow_implicit_invocation: false

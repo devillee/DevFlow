@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:In Your Own Words 复述理解"
+  short_description: "用自己的话复述你的目标与待解问题，便于对齐理解"
+
+policy:
+  allow_implicit_invocation: false

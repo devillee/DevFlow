@@ -1,0 +1,200 @@
+[
+  {
+    "reason": "Isolate out-of-band fixes without authorizing publication from an unattended run",
+    "from": "Put out-of-band fixes in their own PR.",
+    "to": "Keep out-of-band fixes separate locally and list each separately at handoff. Never include one in a push without the user's explicit confirmation of that scope.",
+    "targets": {"poteto-mode/playbooks/autonomous-run.md": 1}
+  },
+  {
+    "reason": "Combine Git facts with Codex workspace history rather than PR and Cursor lookups",
+    "from": "scripts/worktree-audit.sh [-b <pr-base-ref>]",
+    "to": "scripts/worktree-audit.sh [-b <base-ref>]",
+    "targets": {"poteto-mode/playbooks/worktree-cleanup.md": 1}
+  },
+  {
+    "reason": "Use the actual review target for merge checks",
+    "from": "when PRs target another branch",
+    "to": "when the confirmed target differs",
+    "targets": {"poteto-mode/playbooks/worktree-cleanup.md": 1}
+  },
+  {
+    "reason": "Preserve the activity check using the scoped history helper",
+    "from": "a hand-typed `myrepo-worktrees/x` misses one that lives at `.cursor/worktrees/myrepo/x` (principle-encode-lessons-in-structure). It classifies each worktree by size, age, merge state, uncommitted work, PR state, and the newest chat that touched it, then suggests a bucket. The transcript scan is slow, so background it.",
+    "to": "hand-typed paths can miss worktrees outside the repo (principle-encode-lessons-in-structure). It reports size, age, Git ancestry, uncommitted work and remote tracking. Check Codex activity with the adapter's history helper and verify active and pinned use separately. Hold any worktree with uncertain merge, local work or usage evidence.",
+    "targets": {"poteto-mode/playbooks/worktree-cleanup.md": 1}
+  },
+  {
+    "reason": "No classification allows deletion without the usage check",
+    "from": "For every `verify-recent-chat` row",
+    "to": "For every `verify-usage` row",
+    "targets": {"poteto-mode/playbooks/worktree-cleanup.md": 1}
+  },
+  {
+    "reason": "Exclude Cursor application data from cleanup",
+    "from": "`~/Library/Application Support/Cursor` (`state.vscdb.backup`, and `snapshots/roots/<root>` where a `<root>` named for a folder you opened as a workspace balloons), package caches",
+    "to": "package caches",
+    "targets": {"poteto-mode/playbooks/worktree-cleanup.md": 1}
+  },
+  {
+    "reason": "Keep the internal delivery call and make its confirmation boundary explicit, including unattended runs",
+    "from": "- PR status → the **Babysit** playbook, not Cursor's built-in babysit skill. Landing a green stack → the **Shipping** playbook.",
+    "to": "- Delivery → [Opening a PR](playbooks/opening-a-pr.md) means local handoff. Every Gerrit push requires the user's explicit confirmation of the exact preview, even in an autonomous run. No PR automation or automatic merge.",
+    "targets": {"poteto-mode": 1}
+  },
+  {
+    "reason": "Remove only excluded routes from the main index",
+    "from": "Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup",
+    "to": "Eval, Autonomous run, Session pickup",
+    "targets": {"poteto-mode": 1}
+  },
+  {
+    "reason": "Hand off only the skill's own work. Never move a personal skill into another repository",
+    "from": "Work in a worktree off main. Commit and open a PR. Don't push to main directly.",
+    "to": "For a Git destination, work in a worktree off the confirmed base, commit within scope and run [Opening a PR](../mode/playbooks/opening-a-pr.md). For a personal destination outside Git, report the local path and stop. Never push directly to the target branch.",
+    "targets": {"automate-me": 1}
+  },
+  {
+    "reason": "Keep clean and blocked distinct from the single changed handoff",
+    "from": "one PR ships proven doc, harness, or map corrections.",
+    "to": "hand off proven doc, harness, or map corrections together as one change.",
+    "targets": {"maintain-verification-skill": 1}
+  },
+  {
+    "reason": "Keep product defects outside the verification change",
+    "from": "keep it out of this PR.",
+    "to": "keep it out of this verification change.",
+    "targets": {"maintain-verification-skill": 1}
+  },
+  {
+    "reason": "Only proven corrections enter delivery after rereading the complete diff",
+    "from": "For changed: one PR of proven corrections, re-read every changed file first. For clean or blocked: no PR, report the outcome and the coverage honestly.",
+    "to": "For changed, re-read every changed file first, then run [Opening a PR](../mode/playbooks/opening-a-pr.md) once for the proven corrections together. For clean or blocked, report the outcome and coverage honestly and stop without delivery.",
+    "targets": {"maintain-verification-skill": 1}
+  },
+  {
+    "reason": "Look up existing evidence without depending on a GitHub CLI",
+    "from": "Take the PRs, branches, and tickets that the mining and the sweep surfaced and check them with `git` and `gh`.",
+    "to": "Check the discovered branches, changes and tickets using Git and available read-only records. For a Gerrit Change, verify the relevant patch set and revision. Mark gaps explicitly.",
+    "targets": {"recall": 1}
+  },
+  {
+    "reason": "Allow an existing open Gerrit review to be identified without implying it is a pull request",
+    "from": "`[open PR #N]`",
+    "to": "`[open Change #N]`",
+    "targets": {"recall": 1}
+  },
+  {
+    "reason": "Brand the setup heading",
+    "from": "# Setup pstack",
+    "to": "# Setup devflow",
+    "targets": {"setup-pstack": 1}
+  },
+  {
+    "reason": "Brand the user-facing settings and generated settings file",
+    "from": "pstack's model per role",
+    "to": "devflow's model per role",
+    "targets": {"setup-pstack": 1}
+  },
+  {
+    "reason": "Brand the configuration file header",
+    "from": "# pstack model configuration.",
+    "to": "# devflow model configuration.",
+    "targets": {"setup-pstack": 1}
+  },
+  {
+    "reason": "Name the installed plugin in the generated verifier's instructions",
+    "from": "the pstack [",
+    "to": "the devflow [",
+    "targets": {"create-formal-verification-skill": 1}
+  },
+  {
+    "reason": "Use Codex user and project skill directories",
+    "from": ".cursor/skills/",
+    "to": ".agents/skills/",
+    "targets": {"automate-me": 6, "create-verification-skill": 3, "maintain-verification-skill": 1, "no-prose": 1, "reflect": 2}
+  },
+  {
+    "reason": "Translate the invocation flag when generating a personal mode",
+    "from": "Frontmatter `disable-model-invocation: true` by default.",
+    "to": "Set `policy.allow_implicit_invocation: false` in `agents/openai.yaml` by default.",
+    "targets": {"automate-me": 1}
+  },
+  {
+    "reason": "Read the same Codex role settings in every consumer",
+    "from": "~/.cursor/rules/pstack-models.mdc",
+    "to": "$CODEX_HOME/devflow-models.md",
+    "targets": {"poteto-mode": 1, "setup-pstack": 3, "arena": 2, "swarm": 1}
+  },
+  {
+    "reason": "Codex reads this file on demand",
+    "from": "an always-applied rule",
+    "to": "a file read when selecting a role",
+    "targets": {"setup-pstack": 1}
+  },
+  {
+    "reason": "Codex has no alwaysApply model-rule frontmatter",
+    "from": "with `alwaysApply: true`, the `# defaults: 3` line",
+    "to": "with the `# defaults: 3` line",
+    "targets": {"setup-pstack": 1}
+  },
+  {
+    "reason": "Remove only the Cursor YAML block in the model sheet example",
+    "from": "---\ndescription: pstack per-role model choices (overrides skill defaults)\nalwaysApply: true\n---\n",
+    "to": "",
+    "targets": {"setup-pstack": 1}
+  },
+  {
+    "reason": "The Eval link follows the renamed main skill",
+    "from": "../poteto-mode/playbooks/eval.md",
+    "to": "../mode/playbooks/eval.md",
+    "targets": {"no-prose": 1}
+  },
+  {
+    "reason": "Use the installed command for setup",
+    "from": "/setup-pstack",
+    "to": "$devflow:setup",
+    "targets": {"poteto-mode": 3}
+  },
+  {
+    "reason": "Name the installed entry in the main skill",
+    "from": "/poteto-mode",
+    "to": "$devflow:mode",
+    "targets": {"poteto-mode": 1}
+  },
+  {
+    "reason": "Brand the main heading",
+    "from": "# Poteto mode",
+    "to": "# devflow mode",
+    "targets": {"poteto-mode": 1}
+  },
+  {
+    "reason": "Offer verification with a valid plugin command",
+    "from": "/create-verification-skill",
+    "to": "$devflow:create-verification-skill",
+    "targets": {"setup-pstack": 2, "maintain-verification-skill": 2}
+  },
+  {
+    "reason": "Offer formal verification with a valid plugin command",
+    "from": "/create-formal-verification-skill",
+    "to": "$devflow:create-formal-verification-skill",
+    "targets": {"setup-pstack": 2,"maintain-formal-verification-skill": 2}
+  },
+  {
+    "reason": "Name the installed maintenance skill",
+    "from": "/maintain-verification-skill",
+    "to": "$devflow:maintain-verification-skill",
+    "targets": {"create-verification-skill": 1}
+  },
+  {
+    "reason": "Name the installed formal maintenance skill",
+    "from": "/maintain-formal-verification-skill",
+    "to": "$devflow:maintain-formal-verification-skill",
+    "targets": {"create-formal-verification-skill": 1}
+  },
+  {
+    "reason": "Keep relative links intact when naming the installed statechart skill",
+    "from": "`/statechart`",
+    "to": "`$devflow:statechart`",
+    "targets": {"create-formal-verification-skill": 3}
+  }
+]

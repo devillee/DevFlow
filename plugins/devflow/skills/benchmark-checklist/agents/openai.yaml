@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Benchmark Checklist 性能基准核查"
+  short_description: "汇报或采信性能数据前，核查瓶颈、误差、可重复性与测试有效性"
+
+policy:
+  allow_implicit_invocation: false

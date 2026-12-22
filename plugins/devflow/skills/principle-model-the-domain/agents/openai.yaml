@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Model The Domain 领域建模"
+  short_description: "状态复杂、分支多或跨文件重复假设结构时，用数据模型直接表达业务"
+
+policy:
+  allow_implicit_invocation: false

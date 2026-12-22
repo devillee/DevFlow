@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:No Comments 清理冗余注释"
+  short_description: "排查并清理多余或过时注释，能用代码约束的改为显式检查"
+
+policy:
+  allow_implicit_invocation: false

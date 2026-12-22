@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Recall 恢复工作现场"
+  short_description: "整合对话与项目记录，快速还原上下文与进度，输出精简现状"
+
+policy:
+  allow_implicit_invocation: false

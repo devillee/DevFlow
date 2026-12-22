@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Statechart 验证可视化"
+  short_description: "运行 TLA+（TLC）或 Lean 4 校验并用 Mermaid 画图，标出最短反例路径"
+
+policy:
+  allow_implicit_invocation: false

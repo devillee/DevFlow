@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Unslop 去 AI 味"
+  short_description: "剔除文字里的 AI 腔与套话，让表达更自然真实"
+
+policy:
+  allow_implicit_invocation: false

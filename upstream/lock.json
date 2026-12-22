@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/cursor/plugins",
+  "ref": "37a77f767cd0a409a746e00bff005f6a9166d218",
+  "pstackVersion": "0.15.51",
+  "pstack": {
+    "path": "pstack",
+    "tree": "defc4895e1ba72b7192d051a9560ee9d0c6ad363",
+    "files": 643
+  },
+  "cursor-team-kit": {
+    "skills/control-ui/SKILL.md": "68484fd5418cc893a6bf40e0db45b3001dcf5947",
+    "skills/control-cli/SKILL.md": "69289ac517e8a28380c8eca5c6692e8a601fa62c",
+    "skills/deslop/SKILL.md": "1b3827c7f991182149a7abda696af43ff8f17a12",
+    "LICENSE": "ca2bba771cd39dbef6acf96b52481133983451f3"
+  }
+}

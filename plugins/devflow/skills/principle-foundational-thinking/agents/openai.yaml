@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Foundational Thinking 先定数据结构"
+  short_description: "写逻辑前先理清核心类型、数据结构与共享状态，让后续实现顺理成章"
+
+policy:
+  allow_implicit_invocation: false

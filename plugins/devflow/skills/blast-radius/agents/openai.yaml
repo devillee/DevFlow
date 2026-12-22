@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Blast Radius 影响面分析"
+  short_description: "上线前排查 diff 外的连带风险，并通过实跑代码证明安全性"
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Boundary Discipline 守好系统边界"
+  short_description: "校验集中放在 CLI/配置/网络等外部入口，内部信任类型并保持纯函数逻辑"
+
+policy:
+  allow_implicit_invocation: false

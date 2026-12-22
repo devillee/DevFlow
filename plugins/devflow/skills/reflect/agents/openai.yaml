@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Reflect 复盘沉淀技能"
+  short_description: "从当前对话提炼可复用经验，并转化为现有技能的具体修改"
+
+policy:
+  allow_implicit_invocation: false

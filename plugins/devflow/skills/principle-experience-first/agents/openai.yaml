@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Principle Experience First 体验优先"
+  short_description: "产品与范围权衡时优先照顾用户体验，宁可功能少而精，不做多而糙"
+
+policy:
+  allow_implicit_invocation: false

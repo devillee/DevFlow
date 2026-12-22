@@ -1,0 +1,6 @@
+interface:
+  display_name: "Devflow:Create Formal Verification Skill 创建形式化验证技能"
+  short_description: "针对并发、状态机等高风险难测代码，生成形式化验证或模型检查技能"
+
+policy:
+  allow_implicit_invocation: false
