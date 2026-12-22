@@ -1,8 +1,0 @@
-{
-  "name": "devflow",
-  "description": "Engineering workflows for Claude Code with reproducible investigation, design, implementation and verification.",
-  "author": { "name": "DevFlow contributors" },
-  "license": "MIT",
-  "repository": "https://github.com/devillee/DevFlow",
-  "keywords": ["devflow", "engineering", "debugging", "verification", "review"]
-}

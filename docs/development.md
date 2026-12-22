@@ -2,61 +2,48 @@
 
 ## 仓库目录
 
-| 目录 | 内容 |
+| 路径 | 用途 |
 |---|---|
-| `upstream/` | pstack 和 cursor-team-kit 的固定快照，以及来源和文件指纹。 |
-| `adapters/codex/` | Codex 插件清单、技能和资源白名单、宿主工具映射及覆盖文件。 |
-| `plugins/devflow/` | 由构建生成的 Codex 安装包。 |
-| `adapters/claude/` | Claude Code 插件清单、角色配置、子代理和宿主说明。 |
-| `plugins/devflow-claude/` | 由构建生成的 Claude Code 安装包。 |
-| `.agents/plugins/marketplace.json`、`.claude-plugin/marketplace.json` | 两个宿主各自的市场索引。 |
-| `tools/`、`tests/` | 构建脚本和验证用例。 |
-| `dist/` | 本地构建生成的 ZIP 和开发用市场目录。 |
+| `plugins/devflow-codex/` | Codex 插件源码，从根目录的 `plugin.json` 加载。 |
+| `plugins/devflow-claude/` | Claude Code 插件源码，从 `.claude-plugin/plugin.json` 加载。 |
+| `.agents/plugins/marketplace.json` | Codex 市场，指向 `./plugins/devflow-codex`。 |
+| `.claude-plugin/marketplace.json` | Claude Code 市场，指向 `./plugins/devflow-claude`。 |
+| `upstream/` | pstack 和 cursor-team-kit 固定快照，用于查阅、署名和变更追溯。 |
+| `tests/` | 直接检查两个原生插件和市场入口。 |
 
-[入口清单](../adapters/codex/entries.json)定义两个宿主共同打包的技能、Playbook 和附件。[绑定规则](../adapters/codex/bindings.json)约束基础文本替换及命中次数。Claude Code 的命令、前置字段、工作流绑定和代理定义由 [Claude Code 构建适配](../tools/claude.py)和 [Claude 适配目录](../adapters/claude/)管理。构建核对[上游锁定文件](../upstream/lock.json)，再为每个宿主生成市场目录和 ZIP。[构建脚本](../tools/build.py)
+直接修改对应宿主的插件目录。技能、Playbook、钩子、脚本和附件随该目录一起安装。跨宿主的工作流变更需要检查双方的入口、宿主语法和本地资源链接。显式技能调用分别写作 `$devflow:<name>` 和 `/devflow:<name>`。
 
-Codex 流程内部用动作和链接指向实际执行的技能或章节。[技能链接清单](../adapters/codex/skill-links.json)记录已核对的调用位置、目标和命中次数。用户输入框里的显式调用统一写 `$devflow:<name>`。
+更新上游时，从选定提交导入原始快照并更新锁定指纹，再审查并手工移植需要的变更。[上游锁定](../upstream/lock.json) · [pstack 源码](https://github.com/cursor/plugins/tree/main/pstack)
 
-更新上游时，从选定的提交导入原始快照，更新锁定指纹，再审查技能、依赖和工作流的变化。[pstack 源码](https://github.com/cursor/plugins/tree/main/pstack)
+## 本地试装
 
-## 本地开发
-
-在仓库根目录使用 Python 3.9 或更新版本构建。构建生成 `dist/codex/`、`dist/claude/` 以及对应的独立插件 ZIP。
+从仓库根目录添加本地 Codex 市场并安装。
 
 ```sh
-python3 tools/build.py
-python3 tools/build.py --check
-```
-
-通过本地市场安装 Codex 版本。
-
-```sh
-codex plugin marketplace add "$PWD/dist/codex"
+codex plugin marketplace add "$PWD"
 codex plugin add devflow@devflow-codex
 ```
 
-Claude Code 可以直接加载构建目录，也可以用本地市场试装。
+Claude Code 支持单次会话加载，也支持从本地市场安装。
 
 ```sh
-claude --plugin-dir "$PWD/dist/claude/plugins/devflow-claude"
+claude --plugin-dir "$PWD/plugins/devflow-claude"
 
-claude plugin marketplace add "$PWD/dist/claude"
+claude plugin marketplace add "$PWD"
 claude plugin install devflow@devflow-claude
 ```
-
-运行 `python3 tools/build.py --sync-marketplace` 可同步仓库根目录的两个市场包。
 
 ## 测试
 
 ```sh
 uv run --no-project --with pyyaml==6.0.3 python -m unittest discover -s tests -v
-python3 tests/codex_install.py --all
-claude plugin validate --strict "$PWD/dist/claude"
-claude plugin validate --strict "$PWD/dist/claude/plugins/devflow-claude"
+uv run --no-project --with pyyaml==6.0.3 python tests/codex_install.py --all
+claude plugin validate --strict "$PWD"
+claude plugin validate --strict "$PWD/plugins/devflow-claude"
 ```
 
-单元测试覆盖来源、双宿主打包、技能入口和工作树审计。Codex CLI 集成测试通过隔离配置和本地回环端点检查安装、显式调用及资源加载。Claude Code 本地安装后，使用 `claude plugin details devflow` 检查技能和子代理，再从会话调用 `/devflow:mode`、`/devflow:help` 或 `/devflow:setup`。[测试目录](../tests/)
+单元测试检查市场入口、技能与资源链接、工作流约束、工作树审计和外部评审接口。Codex CLI 集成测试在隔离配置中从仓库市场安装插件，以本地回环端点验证技能发现、显式调用和资源加载。Claude Code 安装后可用 `claude plugin details devflow` 检查技能和子代理，再在新会话调用 `/devflow:help`。[测试目录](../tests/)
 
 ## 发布
 
-两个插件共用[插件版本号](../adapters/codex/plugin.json)。两个市场都从 GitHub 仓库的 `main` 分支读取。**Publish DevFlow plugins** 构建两个包，运行单元测试和 Claude Code CLI 严格校验，通过后把有变化的插件目录提交到 `main`。构建完成后可以用 `git pull --ff-only` 同步发布提交。[发布工作流](../.github/workflows/publish-plugins.yml)
+两个市场都读取 GitHub 仓库的 `main` 分支。准备新版本时，在同一变更中更新两个插件清单的版本号。`main` 上的插件目录即为市场安装内容，**Validate DevFlow plugins** 以只读权限运行单元测试和 Claude Code 严格校验。[Codex 清单](../plugins/devflow-codex/plugin.json) · [Claude Code 清单](../plugins/devflow-claude/.claude-plugin/plugin.json) · [验证工作流](../.github/workflows/validate-plugins.yml)

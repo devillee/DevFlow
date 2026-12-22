@@ -1,6 +1,6 @@
 # DevFlow
 
-DevFlow 是基于 pstack 的工程工作流插件，支持 Codex 和 Claude Code。Codex 版提供 62 个技能，Claude Code 版提供 59 个技能，两个版本各有 18 份 Playbook。可根据任务选择调查、设计、实现或验证流程，并用可检查的证据交付结果。
+DevFlow 是基于 pstack 的工程工作流插件，支持 Codex 和 Claude Code。Codex 版提供 62 个技能，Claude Code 版提供 59 个技能，两个版本各有 18 份 Playbook 和 24 条工程原则。可根据任务选择调查、设计、实现或验证流程，并用可检查的证据交付结果。
 
 ## 安装与更新
 
@@ -54,12 +54,12 @@ $devflow:mode 复现最后一条记录丢失，修复后用同一输入验证。
 
 当宿主找不到符合要求的原生评审时，Arena、Eval、Show Me Your Work 和 No Prose 可以调用同一个 OpenAI 兼容网关。运行 `$devflow:setup 外部评审` 或 `/devflow:setup 外部评审`，填写 API 基础地址、凭据环境变量名，以及按优先级排列的模型 ID 和实际模型厂商。Setup 会先用合成输入验证调用。该功能需要 Python 3.9 或更新版本。
 
-开启后，两个宿主从同一份用户配置读取连接，并按各自工作流的范围将候选材料或审计证据提交给该网关。换网关、轮换凭据或调整模型时，重新进入 setup 的外部评审选项即可。Arena 可记录评审缺席，Eval 的确定性检查优先，要求独立审计或盲评的工作流仍需获得有效的异厂商结果。 [配置和调用约定](adapters/shared/external-review.md)
+开启后，两个宿主从同一份用户配置读取连接，并按各自工作流的范围将候选材料或审计证据提交给该网关。换网关、轮换凭据或调整模型时，重新进入 setup 的外部评审选项即可。Arena 可记录评审缺席，Eval 的确定性检查优先，要求独立审计或盲评的工作流仍需获得有效的异厂商结果。[配置和调用约定](plugins/devflow-codex/skills/mode/references/external-review.md)
 
 ## 开发与发布
 
-宿主适配位于 `adapters/codex/` 和 `adapters/claude/`。源码推到 `main` 后，GitHub Actions 构建、校验并提交两个市场使用的插件包。[开发与发布指南](docs/development.md)
+两个市场直接安装 `main` 分支上的原生插件目录。开发时直接修改对应宿主的源码，GitHub Actions 以只读权限校验这些目录。[Codex 源码](plugins/devflow-codex/) · [Claude Code 源码](plugins/devflow-claude/) · [开发与发布指南](docs/development.md)
 
 ## 来源与许可
 
-DevFlow 基于 Lauren Tan 的 pstack。打包的 pstack 和 cursor-team-kit 内容沿用各自的 MIT 许可。[上游锁定](upstream/lock.json) · [署名与来源](adapters/codex/NOTICE.md) · [许可](LICENSE)
+DevFlow 基于 Lauren Tan 的 pstack。插件收录的 pstack 和 cursor-team-kit 内容沿用各自的 MIT 许可。[上游锁定](upstream/lock.json) · [Codex 署名与许可](plugins/devflow-codex/LICENSE) · [Claude Code 署名与许可](plugins/devflow-claude/LICENSE) · [仓库许可](LICENSE)

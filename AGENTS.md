@@ -4,21 +4,17 @@
 
 DevFlow packages engineering workflows for Codex and Claude Code.
 
-- `upstream/` contains pinned pstack and cursor-team-kit snapshots. Update `upstream/lock.json` when importing a new upstream revision.
-- `adapters/codex/` and `adapters/claude/` contain host manifests and overrides. Shared hooks and review code live in `adapters/shared/`. The plugin logo lives in `adapters/codex/assets/`.
-- `adapters/codex/entries.json` selects the skills, playbooks, and resources for both hosts. When changing workflow references, check `bindings.json` and `skill-links.json` in the same directory for affected targets and match counts.
-- `tools/` builds the packages and `tests/` verifies them.
+- Edit `plugins/devflow-codex/` and `plugins/devflow-claude/` directly. Each directory is a self-contained installable plugin with its own manifest, skills, hooks, and resources.
+- The Codex and Claude Code marketplace manifests live at `.agents/plugins/marketplace.json` and `.claude-plugin/marketplace.json`.
+- `upstream/` holds pinned pstack and cursor-team-kit snapshots for reference and attribution. Update `upstream/lock.json` when importing a new upstream revision.
+- `tests/` checks the native plugin directories. GitHub Actions runs read-only validation. [Validation workflow](.github/workflows/validate-plugins.yml)
 
-**Treat every file under `plugins/` as read-only.** Edit the package sources and use `dist/` for local builds and tests. GitHub Actions builds `plugins/devflow/` and `plugins/devflow-claude/` and commits generated updates to `main`. [Publish workflow](.github/workflows/publish-plugins.yml)
-
-## Build and Development
+## Local Development
 
 Run commands from the repository root. CI uses Python 3.13.
 
-- `python3 tools/build.py` builds and verifies both local marketplaces and ZIPs under `dist/`.
-- `python3 tools/build.py --check` compares existing outputs with a clean build.
-- To try the Codex build, run `codex plugin marketplace add "$PWD/dist/codex"`, then `codex plugin add devflow@devflow-codex`.
-- `claude --plugin-dir "$PWD/dist/claude/plugins/devflow-claude"` loads the local Claude Code build.
+- To try Codex, run `codex plugin marketplace add "$PWD"`, then `codex plugin add devflow@devflow-codex`.
+- `claude --plugin-dir "$PWD/plugins/devflow-claude"` loads the local Claude Code plugin.
 
 ## Coding Style
 
@@ -26,9 +22,9 @@ Use four-space indentation and `snake_case` for Python functions and variables. 
 
 ## Testing
 
-Build first, then run `uv run --no-project --with pyyaml==6.0.3 python -m unittest discover -s tests -v`. Name test files `test_*.py` and methods `test_*`. Cover changed packaging and skill behavior for each affected host.
+Run `uv run --no-project --with pyyaml==6.0.3 python -m unittest discover -s tests -v`. Name test files `test_*.py` and methods `test_*`. Cover changed installation and skill behavior for each affected host.
 
-For host changes, run `python3 tests/codex_install.py --all` for Codex. For Claude Code, validate `dist/claude` and `dist/claude/plugins/devflow-claude` with `claude plugin validate --strict`. See the [development guide](docs/development.md).
+For host changes, run `uv run --no-project --with pyyaml==6.0.3 python tests/codex_install.py --all` for Codex. For Claude Code, validate the repository root and `plugins/devflow-claude` with `claude plugin validate --strict`. See the [development guide](docs/development.md).
 
 ## Commits and Pull Requests
 

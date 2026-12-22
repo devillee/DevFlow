@@ -6,13 +6,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-AUDIT = (
-    Path(__file__).resolve().parents[1]
-    / "dist/codex/plugins/devflow/skills/mode/scripts/worktree-audit.sh"
-)
+from native_plugins import CLAUDE, CODEX
 
 
 class WorktreeAudit(unittest.TestCase):
+    script = CODEX / "skills/mode/scripts/worktree-audit.sh"
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -53,7 +52,7 @@ class WorktreeAudit(unittest.TestCase):
 
     def audit(self, base="release"):
         result = subprocess.run(
-            [AUDIT, "-b", base, self.repo],
+            [self.script, "-b", base, self.repo],
             cwd=self.home,
             env=self.env,
             check=True,
@@ -89,3 +88,7 @@ class WorktreeAudit(unittest.TestCase):
         self.git("update-ref", "refs/remotes/origin/release", "HEAD")
         row = self.audit("origin/release")
         self.assertEqual((row["MERGED"], row["BUCKET"]), ("unknown", "review"))
+
+
+class ClaudeWorktreeAudit(WorktreeAudit):
+    script = CLAUDE / "skills/mode/scripts/worktree-audit.sh"

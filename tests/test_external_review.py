@@ -8,7 +8,8 @@ import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "adapters/shared/external_review.py"
+from native_plugins import CLAUDE, CODEX
+
 TOKEN = "fake-secret-header"
 FIRST = {"model": "pool/judge:latest", "vendor": "anthropic"}
 SECOND = {"model": "alternative", "vendor": "google"}
@@ -49,6 +50,8 @@ class Gateway(BaseHTTPRequestHandler):
 
 
 class ExternalReview(unittest.TestCase):
+    script = CODEX / "skills/mode/scripts/external_review.py"
+
     @classmethod
     def setUpClass(cls):
         cls.server = HTTPServer(("127.0.0.1", 0), Gateway)
@@ -80,7 +83,7 @@ class ExternalReview(unittest.TestCase):
     def cli(self, command, data=None, status="ok"):
         raw = data if isinstance(data, bytes) else json.dumps(data, ensure_ascii=False).encode()
         process = subprocess.run(
-            [sys.executable, SCRIPT, command],
+            [sys.executable, self.script, command],
             check=False,
             input=raw,
             env=self.env,
@@ -273,3 +276,7 @@ class ExternalReview(unittest.TestCase):
         self.cli("status", status="error")
         self.cli("review", batch(), "error")
         self.assertFalse(self.calls)
+
+
+class ClaudeExternalReview(ExternalReview):
+    script = CLAUDE / "skills/mode/scripts/external_review.py"

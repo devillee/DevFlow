@@ -7,46 +7,42 @@ import json
 import os
 import re
 import shlex
-import shutil
 import subprocess
 import sys
 import tempfile
 import threading
-import zipfile
 from pathlib import Path
+
+import yaml
+
+from native_plugins import CODEX, KIT_SKILLS, ROOT
 
 MARKETPLACE = "devflow-codex"
 PLUGIN = f"devflow@{MARKETPLACE}"
-KIT_SKILLS = ("deslop", "control-cli", "control-ui")
 
 
 @contextlib.contextmanager
-def installed(dist):
-    """Install the contents of the ZIP, carrying over only the separate local catalog."""
+def installed():
+    """Install directly from the repository marketplace in a disposable profile."""
     with tempfile.TemporaryDirectory(prefix="devflow-plugin-") as td:
         home = Path(td).resolve()
         wd = home / "work"
         wd.mkdir()
         config = home / ".codex"
         config.mkdir()
+        temp = home / "tmp"
+        temp.mkdir()
         env = {
             "HOME": str(home),
             "CODEX_HOME": str(config),
             "PATH": os.environ["PATH"],
-            "TMPDIR": str(home),
+            "TMPDIR": str(temp),
             "LANG": "en_US.UTF-8",
             "NO_PROXY": "localhost,127.0.0.1",
             "RUST_LOG": "error",
         }
-        market = home / "local plugins"
-        shutil.copytree(dist / "codex/.agents", market / ".agents")
-        manifest = json.loads((dist / "codex/plugins/devflow/plugin.json").read_text())
+        manifest = json.loads((CODEX / "plugin.json").read_text())
         version = manifest["version"]
-        root = market / "plugins/devflow"
-        with zipfile.ZipFile(dist / f"devflow-codex-{version}.zip") as archive:
-            for file in archive.infolist():
-                path = Path(archive.extract(file, root))
-                path.chmod((file.external_attr >> 16) & 0o777)
 
         def plugin(*args):
             result = subprocess.run(
@@ -62,7 +58,7 @@ def installed(dist):
                 raise RuntimeError(result.stderr[-1400:])
             return json.loads(result.stdout)
 
-        plugin("marketplace", "add", str(market))
+        plugin("marketplace", "add", str(ROOT))
         info = plugin("add", PLUGIN)
         assert info["version"] == version and info["pluginId"] == PLUGIN, info
         cached = Path(info["installedPath"])
@@ -211,7 +207,7 @@ def capture(wd, env, prompt, reads=(), *, persist=False, run_hooks=False):
         if not persist:
             args.append("--ephemeral")
         if run_hooks:
-            # The ZIP was built from this checkout and is loaded into a scratch home.
+            # Run the checked-in hook in the isolated test profile.
             args.append("--dangerously-bypass-hook-trust")
         args += ["-c", 'model_provider="localcheck"']
         for k, v in cfg["model_providers.localcheck"].items():
@@ -239,7 +235,8 @@ def capture(wd, env, prompt, reads=(), *, persist=False, run_hooks=False):
             if item.get("type") == "function_call_output"
             and item.get("call_id") == f"read_{number}"
         ]
-        assert len(receipts) == 1 and file.read_text().strip() in receipts[0], file.name
+        assert len(receipts) == 1, (file.name, receipts)
+        assert file.read_text().strip() in receipts[0], (file.name, receipts[0][-1000:])
     return "\n".join(
         c.get("text", "")
         for x in messages[0]["input"]
@@ -288,15 +285,11 @@ def check_history(wd, env, cached):
 
 
 def main():
-    root = Path(__file__).resolve().parents[1]
-    dist = root / "dist"
-    entries = root / "adapters/codex/entries.json"
-    interfaces = json.loads(entries.read_text())["interfaces"]
-    with installed(dist) as (wd, env, cached):
+    with installed() as (wd, env, cached):
         rows, errors = discovery(wd, env)
         assert not errors, errors
         expected = {
-            "devflow:" + s.parent.name for s in cached.glob("skills/*/SKILL.md")
+            "devflow:" + s.parent.name for s in CODEX.glob("skills/*/SKILL.md")
         }
         names = {x["name"] for x in rows if x["enabled"]}
         assert (
@@ -311,9 +304,9 @@ def main():
         for row in rows:
             path = cached / "skills" / row["name"].split(":")[1] / "SKILL.md"
             assert Path(row["path"]) == path, row
-            interface = interfaces[path.parent.name]
-            title = f"{interface['name_prefix']} {interface['display_name']}"
-            assert row["interface"]["displayName"] == title, row
+            metadata = CODEX / "skills" / path.parent.name / "agents/openai.yaml"
+            interface = yaml.safe_load(metadata.read_text())["interface"]
+            assert row["interface"]["displayName"] == interface["display_name"], row
             assert (
                 row["interface"]["shortDescription"] == interface["short_description"]
             ), row
@@ -321,11 +314,10 @@ def main():
         def inventory(root):
             return {p.relative_to(root) for p in root.rglob("*") if p.is_file()}
 
-        generated = dist / "codex/plugins/devflow"
-        files = inventory(generated)
+        files = inventory(CODEX)
         assert files == inventory(cached), files ^ inventory(cached)
         for rel in files:
-            path, loaded = generated / rel, cached / rel
+            path, loaded = CODEX / rel, cached / rel
             assert loaded.read_bytes() == path.read_bytes(), path
             assert (loaded.stat().st_mode & 0o111) == (path.stat().st_mode & 0o111), (
                 path
@@ -400,7 +392,7 @@ def main():
             ), name
 
         subset = ["devflow:mode", "devflow:help", "devflow:setup", "devflow:statechart"]
-        subset.extend(f"devflow:{name}" for name in KIT_SKILLS)
+        subset.extend(f"devflow:{name}" for name in sorted(KIT_SKILLS))
         if "--all" in sys.argv:
             subset = sorted(names)
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
