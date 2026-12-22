@@ -30,7 +30,7 @@ When the model rule is missing and it matters, ask whether the user wants to pic
 
 ## Get set up
 
-1. In a terminal, run `codex plugin marketplace add devillee/DevFlow --ref main`, then `codex plugin add devflow@devflow-local`. Start a new chat.
+1. In a terminal, run `codex plugin marketplace add https://github.com/devillee/DevFlow.git --ref main`, then `codex plugin add devflow@devflow-codex`. Start a new chat.
 2. Run [`$devflow:setup`](../setup/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes a rule. The rule applies to new chats. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
 3. Start a real task with `$devflow:mode`, a goal, and a check that can pass or fail.
 
