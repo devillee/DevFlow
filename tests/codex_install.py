@@ -17,6 +17,7 @@ from pathlib import Path
 
 MARKETPLACE = "devflow-codex"
 PLUGIN = f"devflow@{MARKETPLACE}"
+KIT_SKILLS = ("deslop", "control-cli", "control-ui")
 
 
 @contextlib.contextmanager
@@ -299,7 +300,7 @@ def main():
         }
         names = {x["name"] for x in rows if x["enabled"]}
         assert (
-            len(names) == 59
+            len(names) == 62
             and names == expected
             and "devflow:make-bot-ui" not in names
         ), (
@@ -335,8 +336,9 @@ def main():
         )
         control = capture(wd, env, "Describe this project.", persist=True)
         listed = set(re.findall(r"^- (devflow:[a-z0-9-]+):", control, re.MULTILINE))
-        assert listed == {"devflow:setup"} and "<name>devflow:" not in control, listed
-        print("Only devflow:setup offered implicitly", flush=True)
+        implicit = {"devflow:setup"} | {f"devflow:{name}" for name in KIT_SKILLS}
+        assert listed == implicit and "<name>devflow:" not in control, listed
+        print("Implicit setup and cursor-team-kit skills checked", flush=True)
         check_history(wd, env, cached)
 
         routing = (cached / "hooks/mode-routing.md").read_text().strip()
@@ -379,12 +381,12 @@ def main():
                     [
                         path.parent / "playbooks/bug-fix.md",
                         path.parent / "playbooks/opening-a-pr.md",
+                        cached / "skills/architect/SKILL.md",
+                        cached / "skills/no-comments/SKILL.md",
                         path.parent / "worker.md",
                         path.parent / "references/roles/poteto-agent.md",
                         path.parent / "references/roles/comment-sicko.md",
-                        path.parent / "references/deslop.md",
-                        path.parent / "references/control-cli.md",
-                        path.parent / "references/control-ui.md",
+                        *(cached / "skills" / tool / "SKILL.md" for tool in KIT_SKILLS),
                     ]
                 )
             body = capture(wd, env, "$" + name + " Inspect this.", reads)
@@ -398,6 +400,7 @@ def main():
             ), name
 
         subset = ["devflow:mode", "devflow:help", "devflow:setup", "devflow:statechart"]
+        subset.extend(f"devflow:{name}" for name in KIT_SKILLS)
         if "--all" in sys.argv:
             subset = sorted(names)
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:

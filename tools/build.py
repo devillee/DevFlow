@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import posixpath
 import re
 import shutil
 import tempfile
@@ -31,16 +32,47 @@ MARKETPLACES = {
 }
 UPSTREAM = ROOT / "upstream" / LOCK["pstack"]["path"]
 KIT = ROOT / "upstream/cursor-team-kit"
+KIT_SKILLS = ("deslop", "control-cli", "control-ui")
+ROLES = ("poteto-agent", "comment-sicko")
 ENTRY_RULES = json.loads((HOST / "entries.json").read_text())
 ALIASES = ENTRY_RULES["aliases"]
 INTERFACES = ENTRY_RULES["interfaces"]
 BINDINGS = json.loads((HOST / "bindings.json").read_text())
+SKILL_LINKS = json.loads((HOST / "skill-links.json").read_text())
 SKILLS = set(ENTRY_RULES["skills"])
 COMMAND_NAMES = {name: ALIASES.get(name, {}).get("name", name) for name in SKILLS}
 COMMAND_NAMES.update({name: name for name in COMMAND_NAMES.values()})
 MODE = UPSTREAM / "skills/poteto-mode"
 ADAPTER = "\nRead [the Codex adapter](../mode/references/codex.md) once per context before following this skill. Use it for host bindings only.\n"
 IGNORED = {".DS_Store", "__pycache__", "node_modules"}
+
+
+def codex_doc_path(source):
+    name, _, path = source.partition("/")
+    if name == "agents":
+        return f"skills/mode/references/roles/{path}"
+    return f"skills/{COMMAND_NAMES.get(name, name)}/{path or 'SKILL.md'}"
+
+
+def codex_link_bindings():
+    for source, references in SKILL_LINKS.items():
+        folder = posixpath.dirname(codex_doc_path(source))
+        for mention, (target, count) in references.items():
+            document, separator, section = target.partition("#")
+            path = posixpath.relpath(codex_doc_path(document), folder)
+            label = mention.replace("**", "").strip("`")
+            label = label.removeprefix("$devflow:").removeprefix("/")
+            label = COMMAND_NAMES.get(label, label)
+            yield {
+                "host": "codex",
+                "reason": f"Link the workflow reference to {target}",
+                "from": mention,
+                "to": f"[{label}]({path}{separator}{section})",
+                "targets": {source: count},
+            }
+
+
+BINDINGS.extend(codex_link_bindings())
 
 
 def git_object(path):
@@ -114,6 +146,8 @@ def bind_body(original, body, target="codex"):
         body = display(help_for_host(body, target), target)
     else:
         for binding in BINDINGS:
+            if binding.get("host", target) != target:
+                continue
             expected = binding["targets"].get(original)
             if expected is None:
                 continue
@@ -167,7 +201,12 @@ def render_skill(source, add, target):
     if target == "codex":
         render_codex_interface(name, explicit, add)
     for rel in ENTRY_RULES["resources"].get(original, []):
-        add(f"{folder}/{rel}", source.parent / rel)
+        resource = source.parent / rel
+        resource_key = f"{original}/{rel}"
+        if target == "codex" and resource_key in SKILL_LINKS:
+            add(f"{folder}/{rel}", bind_body(resource_key, resource.read_text()))
+        else:
+            add(f"{folder}/{rel}", resource)
 
 
 def render_codex_interface(name, explicit, add):
@@ -201,7 +240,16 @@ def runtime_files(target="codex"):
             raise ValueError(f"cursor-team-kit source mismatch: {rel}")
 
     books = ENTRY_RULES["playbooks"]
-    selected = SKILLS | {f"poteto-mode/playbooks/{name}.md" for name in books}
+    selected = SKILLS | set(KIT_SKILLS) | {
+        f"poteto-mode/playbooks/{name}.md" for name in books
+    }
+    selected.update(f"agents/{role}.md" for role in ROLES)
+    selected.update(
+        f"{name}/{rel}"
+        for name, resources in ENTRY_RULES["resources"].items()
+        for rel in resources
+        if rel.endswith(".md")
+    )
     targets = {name for rule in BINDINGS for name in rule["targets"]}
     configured = (
         targets
@@ -211,7 +259,9 @@ def runtime_files(target="codex"):
     )
     if configured - selected:
         raise ValueError(f"Unpackaged binding source: {sorted(configured - selected)}")
-    public_names = {ALIASES.get(name, {}).get("name", name) for name in SKILLS}
+    public_names = set(KIT_SKILLS) | {
+        ALIASES.get(name, {}).get("name", name) for name in SKILLS
+    }
     if INTERFACES.keys() != public_names:
         raise ValueError(
             "Skill interface names differ from the distribution: "
@@ -268,21 +318,25 @@ def runtime_files(target="codex"):
 
     for name in books:
         rel = f"playbooks/{name}.md"
-        if name == "opening-a-pr":
-            add(f"skills/mode/{rel}", HOST / "overrides/opening-a-pr.md")
-        else:
-            add(
-                f"skills/mode/{rel}",
-                bind_body(f"poteto-mode/{rel}", (MODE / rel).read_text(), target),
-            )
+        source = (
+            HOST / "overrides/opening-a-pr.md" if name == "opening-a-pr" else MODE / rel
+        )
+        add(
+            f"skills/mode/{rel}",
+            bind_body(f"poteto-mode/{rel}", source.read_text(), target),
+        )
     add("skills/mode/scripts/worktree-audit.sh", HOST / "overrides/worktree-audit.sh")
     add("skills/mode/scripts/external_review.py", SHARED / "external_review.py")
     add("skills/mode/references/external-review.md", SHARED / "external-review.md")
     if target == "codex":
         add("skills/mode/scripts/history.py", HOST / "history.py")
         add("skills/mode/references/codex.md", HOST / "adapter.md")
-        for role in ("poteto-agent", "comment-sicko"):
-            add(f"skills/mode/references/roles/{role}.md", UPSTREAM / f"agents/{role}.md")
+        for role in ROLES:
+            original = f"agents/{role}.md"
+            add(
+                codex_doc_path(original),
+                bind_body(original, (UPSTREAM / original).read_text()),
+            )
     else:
         add("skills/mode/references/claude.md", claude.HOST / "adapter.md")
         add("skills/mode/references/models.md", claude.HOST / "models.md")
@@ -293,8 +347,12 @@ def runtime_files(target="codex"):
                 (UPSTREAM / "agents/comment-sicko.md").read_text(), COMMAND_NAMES
             ),
         )
-    for tool in ("deslop", "control-cli", "control-ui"):
-        add(f"skills/mode/references/{tool}.md", KIT / f"skills/{tool}/SKILL.md")
+    for name in KIT_SKILLS:
+        source = KIT / f"skills/{name}/SKILL.md"
+        if target == "codex":
+            render_skill(source, add, target)
+        else:
+            add(f"skills/mode/references/{name}.md", source)
     for name in ("prompting.md", "recipes.md"):
         source = UPSTREAM / "skills/poteto-help/references" / name
         add(f"skills/help/references/{name}", help_reference(source.read_text(), target))

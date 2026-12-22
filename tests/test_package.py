@@ -64,8 +64,8 @@ class DevflowPackage(unittest.TestCase):
             p.parent.name for p in (build.UPSTREAM / "skills").glob("*/SKILL.md")
         }
         names = {p.parent.name for p in SKILLS.glob("*/SKILL.md")}
-        self.assertEqual(len(names), 59)
-        self.assertEqual(len(list(SKILLS.glob("*/agents/openai.yaml"))), 59)
+        self.assertEqual(len(names), 62)
+        self.assertEqual(len(list(SKILLS.glob("*/agents/openai.yaml"))), 62)
         self.assertEqual(set(build.INTERFACES), names)
         self.assertEqual(build.SKILLS, upstream - {"make-bot-ui"})
         self.assertTrue(set(build.ENTRY_RULES["requiresAdapter"]) <= names)
@@ -73,7 +73,7 @@ class DevflowPackage(unittest.TestCase):
         self.assertEqual(
             names,
             (upstream - set(build.ALIASES) - {"make-bot-ui"})
-            | {"mode", "setup", "help"},
+            | {"mode", "setup", "help", "deslop", "control-ui", "control-cli"},
         )
         self.assertEqual(
             {p.parent.name for p in SKILLS.glob("*/instructions.md")}, LARGE
@@ -106,7 +106,7 @@ class DevflowPackage(unittest.TestCase):
                         "short_description": interface["short_description"],
                     }
                 }
-                if name != "setup":
+                if name != "setup" and name not in build.KIT_SKILLS:
                     expected["policy"] = {"allow_implicit_invocation": False}
                 self.assertEqual(metadata, expected)
 
@@ -127,21 +127,15 @@ class DevflowPackage(unittest.TestCase):
             if file.stem in omitted:
                 continue
             target = dst / "playbooks" / file.name
-            if file.stem == "opening-a-pr":
-                self.assertEqual(
-                    target.read_bytes(),
-                    (build.HOST / "overrides" / file.name).read_bytes(),
-                )
-            elif file.stem in {"autonomous-run", "eval", "worktree-cleanup"}:
-                self.check_bindings(
-                    "poteto-mode/playbooks/" + file.name,
-                    file.read_text(),
-                    target.read_text(),
-                )
-            else:
-                self.assertEqual(file.read_bytes(), target.read_bytes(), file.name)
-                if "Run **Opening a PR**" in target.read_text():
-                    callers.add(file.stem)
+            source = (
+                build.HOST / "overrides" / file.name if file.stem == "opening-a-pr" else file
+            )
+            result = target.read_text()
+            self.check_bindings(
+                "poteto-mode/playbooks/" + file.name, source.read_text(), result
+            )
+            if "Run [Opening a PR](opening-a-pr.md)" in result:
+                callers.add(file.stem)
         self.assertEqual(
             callers,
             {
@@ -154,11 +148,12 @@ class DevflowPackage(unittest.TestCase):
                 "authoring-a-skill",
             },
         )
-        for actor in ("comment-sicko", "poteto-agent"):
+        for actor in build.ROLES:
             role = Path("agents") / (actor + ".md")
-            self.assertEqual(
-                (dst / "references/roles" / role.name).read_bytes(),
-                (build.UPSTREAM / role).read_bytes(),
+            self.check_bindings(
+                role.as_posix(),
+                (build.UPSTREAM / role).read_text(),
+                (dst / "references/roles" / role.name).read_text(),
             )
         self.assertEqual(
             {p.name for p in (dst / "scripts").iterdir()},
@@ -182,8 +177,18 @@ class DevflowPackage(unittest.TestCase):
                         for item in original_links
                         if item != "make-bot-ui"
                     ],
-                    current_links,
+                    [item for item in current_links if item not in build.KIT_SKILLS],
                 )
+                self.assertCountEqual(
+                    [item for item in current_links if item in build.KIT_SKILLS],
+                    build.KIT_SKILLS,
+                )
+                table_rows = [line for line in result.splitlines() if line.startswith("| ")]
+                for skill in build.KIT_SKILLS:
+                    self.assertTrue(
+                        any(f"[`$devflow:{skill}`](../{skill}/SKILL.md)" in row for row in table_rows),
+                        skill,
+                    )
                 self.assertEqual(original.count("## "), result.count("## "))
                 continue
             self.check_bindings(old, original, result)
@@ -211,10 +216,8 @@ class DevflowPackage(unittest.TestCase):
         self.assertEqual(original, result, old)
 
     def test_delivery_routes(self):
-        names = instructions("mode").split("## Playbooks\n")[1].strip().splitlines()[-1]
-        routes = [
-            item.lower().replace(" ", "-") for item in names.rstrip(".").split(", ")
-        ]
+        index = instructions("mode").split("## Playbooks\n", 1)[1]
+        routes = re.findall(r"\]\(playbooks/([a-z-]+)\.md\)", index)
         self.assertCountEqual(
             routes, [f.stem for f in (SKILLS / "mode/playbooks").glob("*.md")]
         )
@@ -239,9 +242,9 @@ class DevflowPackage(unittest.TestCase):
             "../mode/playbooks/opening-a-pr.md",
             "../mode/playbooks/autonomous-run.md",
             "../mode/instructions.md#principles",
-            "../mode/references/deslop.md",
-            "../mode/references/control-ui.md",
-            "../mode/references/control-cli.md",
+            "../deslop/SKILL.md",
+            "../control-ui/SKILL.md",
+            "../control-cli/SKILL.md",
         ):
             self.assertIn(f"]({resource})", help_text)
         self.assertIn(
@@ -281,7 +284,8 @@ class DevflowPackage(unittest.TestCase):
         adapter = (SKILLS / "mode/references/codex.md").read_text()
         self.assertIn("](../playbooks/opening-a-pr.md)", adapter)
         self.assertIn("skills/mode/scripts/history.py", adapter)
-        self.assertIn("skills/mode/references/<name>.md", adapter)
+        for name in build.KIT_SKILLS:
+            self.assertIn(f"[{name}](../../{name}/SKILL.md)", adapter)
         for role in ("comment-sicko", "poteto-agent"):
             self.assertIn(f"skills/mode/references/roles/{role}.md", adapter)
         self.assertIn("delegates, retries and unattended tasks", adapter)
@@ -329,10 +333,12 @@ class DevflowPackage(unittest.TestCase):
             {p.name for p in (PLUGIN / "assets").iterdir()}, {"devflow.svg"}
         )
         for name in ("control-ui", "control-cli", "deslop"):
-            self.assertEqual(
-                (SKILLS / f"mode/references/{name}.md").read_bytes(),
-                (build.KIT / f"skills/{name}/SKILL.md").read_bytes(),
+            source = build.KIT / f"skills/{name}/SKILL.md"
+            self.check_bindings(
+                name, source.read_text().split("---\n", 2)[2], instructions(name)
             )
+            self.assertFalse((SKILLS / f"mode/references/{name}.md").exists())
+            self.assertIn(f"[{name}](../{name}/SKILL.md)", instructions("mode"))
         for source in (
             build.HOST / "NOTICE.md",
             build.UPSTREAM / "LICENSE",
@@ -345,7 +351,7 @@ class DevflowPackage(unittest.TestCase):
                 for p in PLUGIN.rglob("*")
                 if p.is_file()
             }
-            self.assertEqual(len(expected), 220)
+            self.assertEqual(len(expected), 223)
             self.assertEqual(sorted(expected), sorted(archive.namelist()))
             self.assertEqual(expected, set(build.runtime_files()))
             self.assertNotIn("codex/upstream.lock.json", expected)

@@ -199,6 +199,16 @@
       "display_name": "说人话",
       "short_description": "去掉专业术语，用大白话重新解释上一条回复"
     },
+    "control-cli": {
+      "name_prefix": "Devflow:Control CLI",
+      "display_name": "命令行交互验证",
+      "short_description": "用实际终端输入验证 CLI 和 TUI，记录交互结果或性能证据"
+    },
+    "control-ui": {
+      "name_prefix": "Devflow:Control UI",
+      "display_name": "界面交互验证",
+      "short_description": "操作实际浏览器或桌面界面，验证状态变化并采集截图或性能证据"
+    },
     "correct": {
       "name_prefix": "Devflow:Correct",
       "display_name": "根治重复错误",
@@ -213,6 +223,11 @@
       "name_prefix": "Devflow:Create Verification Skill",
       "display_name": "创建验收技能",
       "short_description": "为项目生成按真实用户操作路径验证 UI、CLI 或服务的本地技能"
+    },
+    "deslop": {
+      "name_prefix": "Devflow:Deslop",
+      "display_name": "代码冗余清理",
+      "short_description": "检查待提交的代码差异，清理多余防御、无用注释和不必要的复杂结构"
     },
     "figure-it-out": {
       "name_prefix": "Devflow:Figure It Out",

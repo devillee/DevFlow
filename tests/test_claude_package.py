@@ -74,7 +74,12 @@ class ClaudePackage(unittest.TestCase):
     def test_invocation_and_playbooks(self):
         skills = PLUGIN / "skills"
         entries = {path.parent.name: path for path in skills.glob("*/SKILL.md")}
-        self.assertEqual(entries.keys(), build.INTERFACES.keys())
+        self.assertEqual(entries.keys(), build.INTERFACES.keys() - set(build.KIT_SKILLS))
+        for name in build.KIT_SKILLS:
+            self.assertEqual(
+                (skills / f"mode/references/{name}.md").read_bytes(),
+                (build.KIT / f"skills/{name}/SKILL.md").read_bytes(),
+            )
         for name, path in entries.items():
             with self.subTest(skill=name):
                 fields = yaml.safe_load(path.read_text().split("---\n", 2)[1])

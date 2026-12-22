@@ -60,7 +60,13 @@ class Integrity(unittest.TestCase):
         for rule in build.BINDINGS:
             for target in rule["targets"]:
                 with self.subTest(target=target, reason=rule["reason"]):
-                    source = build.UPSTREAM / "skills" / target
+                    if target == "poteto-mode/playbooks/opening-a-pr.md":
+                        source = build.HOST / "overrides/opening-a-pr.md"
+                    elif target.startswith("agents/"):
+                        source = build.UPSTREAM / target
+                    else:
+                        tree = build.KIT if target in build.KIT_SKILLS else build.UPSTREAM
+                        source = tree / "skills" / target
                     body = (
                         source.read_text()
                         if source.is_file()
@@ -192,9 +198,14 @@ class Integrity(unittest.TestCase):
             implicit = metadata.get("policy", {}).get("allow_implicit_invocation", True)
             self.assertIs(implicit, not manual, orig)
             for rel in build.ENTRY_RULES["resources"].get(orig, []):
-                self.assertEqual(
-                    (source.parent / rel).read_bytes(), (target / rel).read_bytes(), rel
+                resource = source.parent / rel
+                resource_key = f"{orig}/{rel}"
+                expected = (
+                    build.bind_body(resource_key, resource.read_text()).encode()
+                    if resource_key in build.SKILL_LINKS
+                    else resource.read_bytes()
                 )
+                self.assertEqual(expected, (target / rel).read_bytes(), rel)
                 self.assertEqual(
                     (source.parent / rel).stat().st_mode & 0o111,
                     (target / rel).stat().st_mode & 0o111,

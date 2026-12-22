@@ -39,6 +39,7 @@ def help_for_host(body, target):
             "then `codex plugin add devflow@devflow-codex`."
         )
         dispatch = "use the poteto-agent instructions through the Codex adapter"
+        kit_tools = ""
     else:
         host, adapter = "Claude Code", "claude.md"
         install = (
@@ -46,6 +47,10 @@ def help_for_host(body, target):
             "then `claude plugin install devflow@devflow-claude`."
         )
         dispatch = "start the `devflow:poteto-agent` Agent with the installed mode path"
+        kit_tools = (
+            "The agent reads [deslop](../mode/references/deslop.md), "
+            "[control-cli](../mode/references/control-cli.md) and [control-ui](../mode/references/control-ui.md) when needed. "
+        )
     ref = f"[{host} adapter](../mode/references/{adapter})"
     body = re.sub(r"(?m)^\| .*?\(\.\./make-bot-ui/SKILL\.md\).*\n", "", body)
     body = re.sub(
@@ -70,6 +75,16 @@ def help_for_host(body, target):
     body = body.replace("Cursor's Plan Mode", f"{host} plan mode")
     if codex:
         body = body.replace("`/loop` needs", "The loop needs")
+        body = body.replace(
+            "](../no-comments/SKILL.md) |\n",
+            "](../no-comments/SKILL.md) |\n"
+            "| Clean up unnecessary code in the diff before committing | [`$devflow:deslop`](../deslop/SKILL.md) |\n",
+        ).replace(
+            "](../bro/SKILL.md) |\n",
+            "](../bro/SKILL.md) |\n"
+            "| Drive and inspect a real UI | [`$devflow:control-ui`](../control-ui/SKILL.md) |\n"
+            "| Drive and inspect an interactive CLI or TUI | [`$devflow:control-cli`](../control-cli/SKILL.md) |\n",
+        )
     else:
         body = body.replace(
             "Give each agent its own worktree, or run them as cloud agents, which each get their own machine.",
@@ -131,9 +146,7 @@ def help_for_host(body, target):
     )
     body = re.sub(
         r"(?ms)^Not in pstack:.*?(?=^## Playbooks)",
-        "The agent reads [deslop](../mode/references/deslop.md), "
-        "[control-cli](../mode/references/control-cli.md) and [control-ui](../mode/references/control-ui.md) when needed. "
-        f"Use the {ref} for scheduling and skill authoring.\n\n",
+        f"{kit_tools}Use the {ref} for scheduling and skill authoring.\n\n",
         body,
     )
     # Help must work entirely from installed skills, without the source tutorials.

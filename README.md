@@ -1,6 +1,6 @@
 # DevFlow
 
-DevFlow 是基于 pstack 的工程工作流插件，支持 Codex 和 Claude Code。两个版本共用 59 个技能入口和 18 份 Playbook，可根据任务选择调查、设计、实现或验证流程，并用可检查的证据交付结果。
+DevFlow 是基于 pstack 的工程工作流插件，支持 Codex 和 Claude Code。Codex 版提供 62 个技能，Claude Code 版提供 59 个技能，两个版本各有 18 份 Playbook。可根据任务选择调查、设计、实现或验证流程，并用可检查的证据交付结果。
 
 ## 安装与更新
 

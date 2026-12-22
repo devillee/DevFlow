@@ -1,0 +1,239 @@
+{
+  "agents/comment-sicko.md": {
+    "**why**": ["why", 1]
+  },
+  "agents/poteto-agent.md": {
+    "**mode**": ["poteto-mode", 1]
+  },
+  "architect": {
+    "**arena**": ["arena", 1]
+  },
+  "arena": {
+    "the Subagents section of the **poteto-mode** skill": ["poteto-mode/instructions.md#subagents", 1],
+    "**separate-before-serializing-shared-state**": ["principle-separate-before-serializing-shared-state", 1],
+    "**redesign-from-first-principles**": ["principle-redesign-from-first-principles", 1],
+    "**prove-it-works**": ["principle-prove-it-works", 1]
+  },
+  "automate-me": {
+    "**unslop**": ["unslop", 2],
+    "the Subagents section of the **poteto-mode** skill": ["poteto-mode/instructions.md#subagents", 1],
+    "**poteto-mode**": ["poteto-mode", 1]
+  },
+  "blast-radius": {
+    "`how`": ["how", 2],
+    "`why`": ["why", 2],
+    "`arena`": ["arena", 1],
+    "`unslop`": ["unslop", 1]
+  },
+  "figure-it-out": {
+    "the Principles section of the **poteto-mode** skill": ["poteto-mode/instructions.md#principles", 1],
+    "**prove-it-works**": ["principle-prove-it-works", 1],
+    "**never-block-on-the-human**": ["principle-never-block-on-the-human", 1],
+    "**foundational-thinking**": ["principle-foundational-thinking", 1],
+    "**architect**": ["architect", 1],
+    "**arena**": ["arena", 1],
+    "**laziness-protocol**": ["principle-laziness-protocol", 1],
+    "**separate-before-serializing-shared-state**": ["principle-separate-before-serializing-shared-state", 1],
+    "the Subagents section of the **poteto-mode** skill": ["poteto-mode/instructions.md#subagents", 1],
+    "**sequence-verifiable-units**": ["principle-sequence-verifiable-units", 1],
+    "**show-me-your-work**": ["show-me-your-work", 1],
+    "**encode-lessons-in-structure**": ["principle-encode-lessons-in-structure", 1]
+  },
+  "interrogate": {
+    "**in-your-own-words**": ["in-your-own-words", 1],
+    "**arena**": ["arena", 1]
+  },
+  "no-comments": {
+    "the Subagents section of the **poteto-mode** skill": ["poteto-mode/instructions.md#subagents", 1],
+    "`/why`": ["why", 1],
+    "`/architect`": ["architect", 1],
+    "**principle-fix-root-causes**": ["principle-fix-root-causes", 1],
+    "**principle-redesign-from-first-principles**": ["principle-redesign-from-first-principles", 1]
+  },
+  "no-prose": {
+    "**principle-encode-lessons-in-structure**": ["principle-encode-lessons-in-structure", 1]
+  },
+  "poteto-mode": {
+    "**architect**": ["architect", 1],
+    "**swarm**": ["swarm", 1],
+    "**arena**": ["arena", 1],
+    "**interrogate**": ["interrogate", 1],
+    "**unslop**": ["unslop", 1],
+    "**technical-writing**": ["technical-writing", 1],
+    "**no-comments**": ["no-comments", 1],
+    "**benchmark-checklist**": ["benchmark-checklist", 1],
+    "**show-me-your-work**": ["show-me-your-work", 1],
+    "**figure-it-out**": ["figure-it-out", 1],
+    "**Laziness Protocol.**": ["principle-laziness-protocol", 1],
+    "**Foundational Thinking.**": ["principle-foundational-thinking", 1],
+    "**Redesign from First Principles.**": ["principle-redesign-from-first-principles", 1],
+    "**Attack the Premise.**": ["principle-attack-the-premise", 1],
+    "**Subtract Before You Add.**": ["principle-subtract-before-you-add", 1],
+    "**Minimize Reader Load.**": ["principle-minimize-reader-load", 1],
+    "**Outcome-Oriented Execution.**": ["principle-outcome-oriented-execution", 1],
+    "**Experience First.**": ["principle-experience-first", 1],
+    "**Exhaust the Design Space.**": ["principle-exhaust-the-design-space", 1],
+    "**Build the Lever.**": ["principle-build-the-lever", 1],
+    "**Model the Domain.**": ["principle-model-the-domain", 1],
+    "**Boundary Discipline.**": ["principle-boundary-discipline", 1],
+    "**Type System Discipline.**": ["principle-type-system-discipline", 1],
+    "**Make Operations Idempotent.**": ["principle-make-operations-idempotent", 1],
+    "**Migrate Callers Then Delete Legacy APIs.**": ["principle-migrate-callers-then-delete-legacy-apis", 1],
+    "**Separate Before Serializing Shared State.**": ["principle-separate-before-serializing-shared-state", 1],
+    "**Prove It Works.**": ["principle-prove-it-works", 1],
+    "**Fix Root Causes.**": ["principle-fix-root-causes", 1],
+    "**Sequence Work into Verifiable Units.**": ["principle-sequence-verifiable-units", 1],
+    "**Test Behavior, Not Implementation.**": ["principle-test-behavior-not-implementation", 1],
+    "**Explain the Number.**": ["principle-explain-the-number", 1],
+    "**Guard the Context Window.**": ["principle-guard-the-context-window", 1],
+    "**Never Block on the Human.**": ["principle-never-block-on-the-human", 1],
+    "**Encode Lessons in Structure.**": ["principle-encode-lessons-in-structure", 1]
+  },
+  "poteto-mode/playbooks/authoring-a-skill.md": {
+    "**encode-lessons-in-structure**": ["principle-encode-lessons-in-structure", 1],
+    "**Opening a PR**": ["poteto-mode/playbooks/opening-a-pr.md", 1]
+  },
+  "poteto-mode/playbooks/autonomous-run.md": {
+    "the Subagents section": ["poteto-mode/instructions.md#subagents", 1],
+    "**sequence-verifiable-units**": ["principle-sequence-verifiable-units", 1],
+    "**mode**": ["poteto-mode", 1],
+    "**show-me-your-work**": ["show-me-your-work", 1]
+  },
+  "poteto-mode/playbooks/bug-fix.md": {
+    "the Subagents section": ["poteto-mode/instructions.md#subagents", 1],
+    "**Opening a PR**": ["poteto-mode/playbooks/opening-a-pr.md", 1],
+    "**why**": ["why", 1],
+    "`architect`": ["architect", 2],
+    "`interrogate`": ["interrogate", 1],
+    "**tdd**": ["tdd", 1],
+    "**sequence-verifiable-units**": ["principle-sequence-verifiable-units", 1]
+  },
+  "poteto-mode/playbooks/eval.md": {
+    "the Subagents section": ["poteto-mode/instructions.md#subagents", 1],
+    "**arena**": ["arena", 2]
+  },
+  "poteto-mode/playbooks/feature.md": {
+    "the Subagents section": ["poteto-mode/instructions.md#subagents", 1],
+    "**Opening a PR**": ["poteto-mode/playbooks/opening-a-pr.md", 1],
+    "`architect`": ["architect", 1],
+    "`interrogate`": ["interrogate", 1],
+    "**separate-before-serializing-shared-state**": ["principle-separate-before-serializing-shared-state", 1],
+    "**principle-model-the-domain**": ["principle-model-the-domain", 1],
+    "**arena**": ["arena", 1],
+    "**sequence-verifiable-units**": ["principle-sequence-verifiable-units", 1]
+  },
+  "poteto-mode/playbooks/hillclimb.md": {
+    "the Subagents section": ["poteto-mode/instructions.md#subagents", 1],
+    "**Opening a PR**": ["poteto-mode/playbooks/opening-a-pr.md", 1],
+    "**prove-it-works**": ["principle-prove-it-works", 1],
+    "**build-the-lever**": ["principle-build-the-lever", 1],
+    "**benchmark-checklist**": ["benchmark-checklist", 1],
+    "**show-me-your-work**": ["show-me-your-work", 1],
+    "**guard-the-context-window**": ["principle-guard-the-context-window", 1],
+    "**separate-before-serializing-shared-state**": ["principle-separate-before-serializing-shared-state", 1],
+    "**sequence-verifiable-units**": ["principle-sequence-verifiable-units", 1],
+    "**laziness-protocol**": ["principle-laziness-protocol", 1]
+  },
+  "poteto-mode/playbooks/investigation.md": {
+    "**why**": ["why", 1],
+    "**unslop**": ["unslop", 1],
+    "`architect`": ["architect", 1],
+    "**Bug fix**": ["poteto-mode/playbooks/bug-fix.md", 1],
+    "**Feature**": ["poteto-mode/playbooks/feature.md", 1]
+  },
+  "poteto-mode/playbooks/multi-phase-plan.md": {
+    "**sequence-verifiable-units**": ["principle-sequence-verifiable-units", 1]
+  },
+  "poteto-mode/playbooks/perf-issue.md": {
+    "the Subagents section": ["poteto-mode/instructions.md#subagents", 1],
+    "**Opening a PR**": ["poteto-mode/playbooks/opening-a-pr.md", 1],
+    "`architect`": ["architect", 1],
+    "**benchmark-checklist**": ["benchmark-checklist", 1],
+    "**sequence-verifiable-units**": ["principle-sequence-verifiable-units", 1]
+  },
+  "poteto-mode/playbooks/prototype.md": {
+    "**Feature**": ["poteto-mode/playbooks/feature.md", 2],
+    "`architect`": ["architect", 1],
+    "**exhaust-the-design-space**": ["principle-exhaust-the-design-space", 1]
+  },
+  "poteto-mode/playbooks/refactoring.md": {
+    "the Subagents section": ["poteto-mode/instructions.md#subagents", 1],
+    "**Opening a PR**": ["poteto-mode/playbooks/opening-a-pr.md", 1],
+    "**figure-it-out**": ["figure-it-out", 1],
+    "**Feature**": ["poteto-mode/playbooks/feature.md", 1],
+    "**architect**": ["architect", 1],
+    "**principle-model-the-domain**": ["principle-model-the-domain", 1],
+    "**principle-foundational-thinking**": ["principle-foundational-thinking", 1],
+    "**principle-redesign-from-first-principles**": ["principle-redesign-from-first-principles", 1],
+    "**principle-subtract-before-you-add**": ["principle-subtract-before-you-add", 1],
+    "**principle-laziness-protocol**": ["principle-laziness-protocol", 1],
+    "**principle-migrate-callers-then-delete-legacy-apis**": ["principle-migrate-callers-then-delete-legacy-apis", 1],
+    "**principle-prove-it-works**": ["principle-prove-it-works", 1],
+    "**principle-minimize-reader-load**": ["principle-minimize-reader-load", 1],
+    "**sequence-verifiable-units**": ["principle-sequence-verifiable-units", 1]
+  },
+  "poteto-mode/playbooks/runtime-forensics.md": {
+    "the Subagents section": ["poteto-mode/instructions.md#subagents", 1],
+    "**guard-the-context-window**": ["principle-guard-the-context-window", 1]
+  },
+  "poteto-mode/playbooks/session-pickup.md": {
+    "the Subagents section": ["poteto-mode/instructions.md#subagents", 1],
+    "**principle-guard-the-context-window**": ["principle-guard-the-context-window", 1],
+    "**principle-prove-it-works**": ["principle-prove-it-works", 1]
+  },
+  "poteto-mode/playbooks/trace-forensics.md": {
+    "the Subagents section": ["poteto-mode/instructions.md#subagents", 1],
+    "**principle-guard-the-context-window**": ["principle-guard-the-context-window", 1],
+    "**Bug fix**": ["poteto-mode/playbooks/bug-fix.md", 1],
+    "**Perf issue**": ["poteto-mode/playbooks/perf-issue.md", 1]
+  },
+  "poteto-mode/playbooks/visual-parity.md": {
+    "**Opening a PR**": ["poteto-mode/playbooks/opening-a-pr.md", 1],
+    "**separate-before-serializing-shared-state**": ["principle-separate-before-serializing-shared-state", 1]
+  },
+  "poteto-mode/playbooks/worktree-cleanup.md": {
+    "the Subagents section": ["poteto-mode/instructions.md#subagents", 1],
+    "principle-build-the-lever": ["principle-build-the-lever", 1],
+    "principle-encode-lessons-in-structure": ["principle-encode-lessons-in-structure", 1],
+    "principle-prove-it-works": ["principle-prove-it-works", 1],
+    "principle-guard-the-context-window": ["principle-guard-the-context-window", 1]
+  },
+  "principle-type-system-discipline": {
+    "**typescript-best-practices**": ["typescript-best-practices", 1]
+  },
+  "recall": {
+    "`session-pickup`": ["poteto-mode/playbooks/session-pickup.md", 1],
+    "`automate-me`": ["automate-me", 1],
+    "**unslop**": ["unslop", 1],
+    "the Subagents section of the **poteto-mode** skill": ["poteto-mode/instructions.md#subagents", 1]
+  },
+  "setup-pstack": {
+    "**arena**": ["arena", 1],
+    "**create-verification-skill**": ["create-verification-skill", 1],
+    "**create-formal-verification-skill**": ["create-formal-verification-skill", 1]
+  },
+  "show-me-your-work": {
+    "**unslop**": ["unslop", 1],
+    "**encode-lessons-in-structure**": ["principle-encode-lessons-in-structure", 1],
+    "the Subagents section of the **poteto-mode** skill": ["poteto-mode/instructions.md#subagents", 1]
+  },
+  "swarm": {
+    "the Subagents section of the **poteto-mode** skill": ["poteto-mode/instructions.md#subagents", 1]
+  },
+  "teach": {
+    "`how`": ["how", 5],
+    "`why`": ["why", 6],
+    "**unslop**": ["unslop", 1]
+  },
+  "technical-writing": {
+    "**unslop**": ["unslop", 1]
+  },
+  "typescript-best-practices": {
+    "**type-system-discipline**": ["principle-type-system-discipline", 1],
+    "**boundary-discipline**": ["principle-boundary-discipline", 1]
+  },
+  "typescript-best-practices/references/patterns.md": {
+    "**type-system-discipline**": ["principle-type-system-discipline", 1],
+    "**boundary-discipline**": ["principle-boundary-discipline", 2]
+  }
+}

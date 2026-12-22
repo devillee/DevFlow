@@ -42,6 +42,47 @@
     "targets": {"poteto-mode": 1}
   },
   {
+    "host": "codex",
+    "reason": "Invoke the installed cleanup and control skills when the workflow requires their results",
+    "from": "- Before commit → `/deslop` from the `cursor-team-kit` plugin. Before review → **no-comments**.\n- Shipping UI / IDE / CLI → `control-ui` or `control-cli` from `cursor-team-kit`.",
+    "to": "- Before each commit or amend, run [deslop](../deslop/SKILL.md) on the final intended diff against the confirmed base. Complete the inspection, record its result, and recheck anything affected by cleanup before committing.\n- Before review, run **no-comments** on the confirmed diff. Check the independent reviewer's report and diff before continuing.\n- When shipping a UI, IDE, CLI or TUI, or when a playbook calls for a control skill, run [control-ui](../control-ui/SKILL.md) for UI or [control-cli](../control-cli/SKILL.md) for CLI or TUI. Drive or profile the actual target and use the evidence required by the playbook before marking the check complete.",
+    "targets": {"poteto-mode": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Complete the scoped cleanup before creating the local commit",
+    "from": "For a local commit or amend, respect the user's authorization and the project's commit format. Run the bundled `deslop` before each such operation on the confirmed comparison range and recheck anything its edits affect.",
+    "to": "For each authorized local commit or amend, follow the project's commit format and run [deslop](../../deslop/SKILL.md) on the final intended diff against the confirmed base. Complete the inspection, record its result, and recheck anything affected by cleanup before committing.",
+    "targets": {"poteto-mode/playbooks/opening-a-pr.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Resolve the control step to the installed UI or CLI skill",
+    "from": "control skill",
+    "to": "[control skill](../instructions.md#non-negotiables)",
+    "targets": {
+      "poteto-mode/playbooks/perf-issue.md": 1,
+      "poteto-mode/playbooks/prototype.md": 1,
+      "poteto-mode/playbooks/refactoring.md": 1,
+      "poteto-mode/playbooks/runtime-forensics.md": 1,
+      "poteto-mode/playbooks/visual-parity.md": 1
+    }
+  },
+  {
+    "host": "codex",
+    "reason": "Run reproduction through the installed control skill for the target surface",
+    "from": "control skill (Non-negotiables)",
+    "to": "[control skill](../instructions.md#non-negotiables)",
+    "targets": {"poteto-mode/playbooks/bug-fix.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Inspect the actual diff and return a cleanup result on the caller's scope",
+    "from": "Check the diff against main and remove AI-generated slop introduced in the branch.",
+    "to": "Inspect the actual diff within the caller's scope against the confirmed base. For standalone branch cleanup, use the branch's comparison target. Remove AI-generated slop introduced by the change. Report the diff inspected and what you cleaned up, or that no cleanup was needed.",
+    "targets": {"deslop": 1}
+  },
+  {
     "reason": "Remove only excluded routes from the main index",
     "from": "Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup",
     "to": "Eval, Autonomous run, Session pickup",
@@ -226,5 +267,313 @@
     "from": "`/statechart`",
     "to": "`$devflow:statechart`",
     "targets": {"create-formal-verification-skill": 3}
+  },
+  {
+    "host": "codex",
+    "reason": "Make required Mode routes explicit",
+    "from": "- Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.\n- Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.",
+    "to": "- Name the data shape before writing code. Run **architect** for a change across a function boundary, **swarm** for fan-out, **arena** for a bakeoff, and **interrogate** for a contested design.\n- Apply **unslop** to prose, including the reply. Run **technical-writing** for documentation, PR descriptions, and commit messages.",
+    "targets": {"poteto-mode": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Name the measurement check as an action",
+    "from": "- A number you measured → **benchmark-checklist**.",
+    "to": "- Apply **benchmark-checklist** to the measurement and its setup before reporting the result.",
+    "targets": {"poteto-mode": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Name the decision trail as an action",
+    "from": "- Long or unattended work → **show-me-your-work**.",
+    "to": "- For long or unattended work, run **show-me-your-work** to record decisions and evidence.",
+    "targets": {"poteto-mode": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Use the linked prototype for testable decisions",
+    "from": "prototype it per `playbooks/prototype.md` instead of asking.",
+    "to": "run the [Prototype playbook](playbooks/prototype.md).",
+    "targets": {"poteto-mode": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Open the linked principle entry when applying it",
+    "from": "Read the leaf skill in full for any principle you apply. Each entry names when it applies. Each leaf is the **principle-<title>** skill, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its name.",
+    "to": "Each entry names when its principle applies. Read the linked leaf skill in full before applying it.",
+    "targets": {"poteto-mode": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Use one link for the principle title",
+    "from": "**Sequence Work into Verifiable Units** (**principle-sequence-verifiable-units**).",
+    "to": "**Sequence Work into Verifiable Units.**",
+    "targets": {"poteto-mode": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Run the linked design skill before editing",
+    "from": "If it crosses a function boundary, `architect` first.",
+    "to": "If it crosses a function boundary, run `architect` before implementation.",
+    "targets": {"poteto-mode/playbooks/bug-fix.md": 1, "poteto-mode/playbooks/perf-issue.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Apply TDD only when the existing cheap-test condition holds",
+    "from": "See the **tdd** skill for the failing-test-first cadence when the bug has a cheap local test path.",
+    "to": "Follow **tdd** for the failing-test-first cadence when the bug has a cheap local test path.",
+    "targets": {"poteto-mode/playbooks/bug-fix.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Make the feature design and review calls explicit",
+    "from": "2. `architect` for the shape.",
+    "to": "2. Run `architect` to settle the feature's shape.",
+    "targets": {"poteto-mode/playbooks/feature.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Keep the contested-design check before shipping",
+    "from": "If the design is contested, `interrogate` before shipping.",
+    "to": "If the design is contested, run `interrogate` before shipping.",
+    "targets": {"poteto-mode/playbooks/feature.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Route an investigation to the matching code-change playbook",
+    "from": "re-route to Bug fix or Feature.",
+    "to": "re-route to **Bug fix** or **Feature**.",
+    "targets": {"poteto-mode/playbooks/investigation.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Route trace findings to the matching playbook",
+    "from": "Route to Bug fix or Perf issue",
+    "to": "Route to **Bug fix** or **Perf issue**",
+    "targets": {"poteto-mode/playbooks/trace-forensics.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Resolve the feature workflow for a concrete design",
+    "from": "Route to Feature",
+    "to": "Route to **Feature**",
+    "targets": {"poteto-mode/playbooks/prototype.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Resolve the feature workflow for a redesign",
+    "from": "name it and route to Feature.",
+    "to": "name it and route to **Feature**.",
+    "targets": {"poteto-mode/playbooks/refactoring.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Run the installed Mode for in-scope mid-run discoveries",
+    "from": "yourself via poteto-mode.",
+    "to": "yourself by following **mode** for that work.",
+    "targets": {"poteto-mode/playbooks/autonomous-run.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Run the available Codex skill-authoring workflow",
+    "from": "Use the **create-skill** skill (Cursor's built-in for authoring SKILL.md files).",
+    "to": "Use the installed `skill-creator` through the [Codex host skill lookup](../references/codex.md#host-skills). Follow its authoring steps for the skill being changed.",
+    "targets": {"poteto-mode/playbooks/authoring-a-skill.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Use the Codex skill creator for personal workflows",
+    "from": "Cursor's built-in `create-skill` (authoring)",
+    "to": "Codex's `skill-creator` (authoring)",
+    "targets": {"automate-me": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Resolve the host skill before authoring",
+    "from": "Use Cursor's built-in `create-skill` skill to author the skill. Placement:",
+    "to": "Run `skill-creator` through the [Codex host skill lookup](../mode/references/codex.md#host-skills) to author the skill. Place the new skill as follows.",
+    "targets": {"automate-me": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Resolve the host skill when mining is unnecessary",
+    "from": "User wants a task-specific skill (not working conventions): `create-skill` alone, no mining required.",
+    "to": "For a task-specific skill, run `skill-creator` through the [Codex host skill lookup](../mode/references/codex.md#host-skills). Skip mining.",
+    "targets": {"automate-me": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Use the loaded Codex authoring skill for YAML formatting",
+    "from": "Frontmatter formatting: follow `create-skill`'s YAML rules.",
+    "to": "Frontmatter formatting: follow `skill-creator`'s YAML rules.",
+    "targets": {"automate-me": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Use the loaded Codex authoring guidance throughout",
+    "from": "and `create-skill`'s writing guidelines to every line.",
+    "to": "and the writing guidance from `skill-creator` to every line.",
+    "targets": {"automate-me": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Refer to the Codex authoring loop by its host name",
+    "from": "A `create-skill`-style test/iterate benchmark loop",
+    "to": "A `skill-creator`-style test/iterate benchmark loop",
+    "targets": {"automate-me": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Enter the delivery workflow before creating any commit",
+    "from": "work in a worktree off the confirmed base, commit within scope and run [Opening a PR](../mode/playbooks/opening-a-pr.md).",
+    "to": "work in a worktree off the confirmed base and run [Opening a PR](../mode/playbooks/opening-a-pr.md) for the scoped skill changes.",
+    "targets": {"automate-me": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Execute the verification skill only after the user accepts",
+    "from": "On yes, invoke `$devflow:create-verification-skill` (resolves wherever pstack is installed: workspace, user, or plugin).",
+    "to": "If the user accepts, run **create-verification-skill** for this project.",
+    "targets": {"setup-pstack": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Execute the formal verification skill only after the user accepts",
+    "from": "On yes, invoke `$devflow:create-formal-verification-skill` (resolves wherever pstack is installed: workspace, user, or plugin).",
+    "to": "If the user accepts, run **create-formal-verification-skill** for this project.",
+    "targets": {"setup-pstack": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Tell the generated workflow to execute the installed Statechart skill",
+    "from": "tell the next agent to read every result with the devflow [`$devflow:statechart`](../statechart/SKILL.md) skill.",
+    "to": "tell the next agent to locate the installed [statechart skill](../statechart/SKILL.md) and run its instructions on every checker result.",
+    "targets": {"create-formal-verification-skill": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Keep generated verification guidance portable across installs",
+    "from": "When the check passes, `$devflow:statechart` draws a chart of how the system moves between states. Refer to `$devflow:statechart` by name.",
+    "to": "When the check passes, use statechart to draw the state transitions. In the generated skill, name `statechart` and request its installed `SKILL.md`.",
+    "targets": {"create-formal-verification-skill": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Follow the linked skill for video catch-ups",
+    "from": "Follow [`/ketchup`](../ketchup/SKILL.md)",
+    "to": "Follow [ketchup](../ketchup/SKILL.md)",
+    "targets": {"ketchup-video": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Use only the voice guidance from the linked skill",
+    "from": "Use [`/bro`](../bro/SKILL.md)'s voice, not its task:",
+    "to": "Apply the voice guidance in [bro](../bro/SKILL.md) here:",
+    "targets": {"ketchup": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Resolve the available Codex visualization skill when charting",
+    "from": "a `/visualize` chart for numbers.",
+    "to": "for numbers, run the visualization skill identified by the [Codex host skill lookup](../mode/references/codex.md#host-skills) when available.",
+    "targets": {"ketchup": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Name the visualization capability consistently",
+    "from": "a chart or diagram from `/visualize`",
+    "to": "a chart or diagram from the visualization skill",
+    "targets": {"ketchup": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Dispatch the independent review using the native agent tool",
+    "from": "Spawn `Task` with `subagent_type: \"comment-sicko\"`. Pass the scope.",
+    "to": "Use `spawn_agent` to start an independent [Comment Sicko review](../mode/references/roles/comment-sicko.md). Pass the confirmed diff scope and the installed role file's absolute path.",
+    "targets": {"no-comments": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Run the linked Why skill from the reviewer role",
+    "from": "run `/why` from the **why** skill on it",
+    "to": "run **why** on it",
+    "targets": {"agents/comment-sicko.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Resolve Mode from the installed Codex package in the worker role",
+    "from": "Read the `poteto-mode` skill's `SKILL.md` in full before doing any work, including its inline Principles index. Use the absolute path your parent gave you. With no path, before any other work, search `~/.cursor/plugins/` for a file whose path ends in `skills/poteto-mode/SKILL.md`. If more than one file matches, use the copy whose `.cursor-plugin/plugin.json` has the highest `version`. Your skill catalog hides this skill, so a missing catalog entry does not mean pstack is absent. If no such file exists, stop and tell your parent.",
+    "to": "Before work, read **mode** in full, including its instructions and Principles index. Use the installed path your parent supplied or resolve the link from this role file. If the installed entry cannot be reached, report that to your parent.",
+    "targets": {"agents/poteto-agent.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Use the actual host-facing name for the Codex command",
+    "from": "`/ketchup`",
+    "to": "`$devflow:ketchup`",
+    "targets": {"ketchup": 1, "ketchup-video": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Use the Codex command when referring to the current request",
+    "from": "`/ketchup-video`",
+    "to": "`$devflow:ketchup-video`",
+    "targets": {"ketchup-video": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Keep the exact Eval playbook as the target",
+    "from": " of the **poteto-mode** skill for blinding and grading hygiene",
+    "to": " for blinding and grading hygiene",
+    "targets": {"no-prose": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Resolve every playbook from the Mode index",
+    "from": "Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Autonomous run, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR.",
+    "to": "[Investigation](playbooks/investigation.md), [Bug fix](playbooks/bug-fix.md), [Perf issue](playbooks/perf-issue.md), [Hillclimb](playbooks/hillclimb.md), [Runtime forensics](playbooks/runtime-forensics.md), [Trace forensics](playbooks/trace-forensics.md), [Feature](playbooks/feature.md), [Refactoring](playbooks/refactoring.md), [Prototype](playbooks/prototype.md), [Visual parity](playbooks/visual-parity.md), [Authoring a skill](playbooks/authoring-a-skill.md), [Eval](playbooks/eval.md), [Autonomous run](playbooks/autonomous-run.md), [Session pickup](playbooks/session-pickup.md), [Pause safely](playbooks/pause-safely.md), [Multi-phase plan](playbooks/multi-phase-plan.md), [Worktree cleanup](playbooks/worktree-cleanup.md), [Opening a PR](playbooks/opening-a-pr.md).",
+    "targets": {"poteto-mode": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Open the chosen playbook from its link",
+    "from": "Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case.",
+    "to": "Match the task to a playbook and open it from the linked index below.",
+    "targets": {"poteto-mode": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Route sustained performance work to the installed Hillclimb playbook",
+    "from": "use the Hillclimb playbook (`playbooks/hillclimb.md`).",
+    "to": "run [Hillclimb](hillclimb.md).",
+    "targets": {"poteto-mode/playbooks/perf-issue.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Link empirical questions to the Prototype workflow",
+    "from": "Settle open questions by prototype before you write, per `playbooks/prototype.md`.",
+    "to": "Settle open questions with the [Prototype playbook](prototype.md) before writing the plan.",
+    "targets": {"poteto-mode/playbooks/multi-phase-plan.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Use the linked performance guidance without importing a different stopping rule",
+    "from": "the Perf issue playbook (`playbooks/perf-issue.md`)",
+    "to": "the [Perf issue playbook](perf-issue.md)",
+    "targets": {"poteto-mode/playbooks/hillclimb.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Use the linked wake mechanism without importing a different stopping rule",
+    "from": "the Autonomous run playbook (`playbooks/autonomous-run.md`)",
+    "to": "the [Autonomous run playbook](autonomous-run.md)",
+    "targets": {"poteto-mode/playbooks/hillclimb.md": 1}
+  },
+  {
+    "host": "codex",
+    "reason": "Resolve the next workflow from the installed index",
+    "from": "Route the remaining work to the matching playbook and pick the verdict",
+    "to": "Open the matching playbook from the [Mode playbook index](../instructions.md#playbooks) and route the remaining work to it. Pick the verdict",
+    "targets": {"poteto-mode/playbooks/session-pickup.md": 1}
   }
 ]

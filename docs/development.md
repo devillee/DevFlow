@@ -15,6 +15,8 @@
 
 [入口清单](../adapters/codex/entries.json)定义两个宿主共同打包的技能、Playbook 和附件。[绑定规则](../adapters/codex/bindings.json)约束基础文本替换及命中次数。Claude Code 的命令、前置字段、工作流绑定和代理定义由 [Claude Code 构建适配](../tools/claude.py)和 [Claude 适配目录](../adapters/claude/)管理。构建核对[上游锁定文件](../upstream/lock.json)，再为每个宿主生成市场目录和 ZIP。[构建脚本](../tools/build.py)
 
+Codex 流程内部用动作和链接指向实际执行的技能或章节。[技能链接清单](../adapters/codex/skill-links.json)记录已核对的调用位置、目标和命中次数。用户输入框里的显式调用统一写 `$devflow:<name>`。
+
 更新上游时，从选定的提交导入原始快照，更新锁定指纹，再审查技能、依赖和工作流的变化。[pstack 源码](https://github.com/cursor/plugins/tree/main/pstack)
 
 ## 本地开发
