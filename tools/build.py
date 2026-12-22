@@ -18,6 +18,7 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 HOST = ROOT / "adapters/codex"
+SHARED = ROOT / "adapters/shared"
 LOCK = json.loads((ROOT / "upstream/lock.json").read_text())
 MANIFEST = json.loads((HOST / "plugin.json").read_text())
 VERSION = MANIFEST["version"]
@@ -146,6 +147,13 @@ def render_skill(source, add, target):
         header += "---\n"
 
     prefix = adapter if name in ENTRY_RULES["requiresAdapter"] else ""
+    if name == "setup":
+        add(folder + "/automatic-mode.md", SHARED / "setup-mode.md")
+        prefix += (
+            "\nFor full setup or requests about automatic mode, start with "
+            "[automatic mode settings](./automatic-mode.md). For full setup or requests about "
+            "role models and budgets, follow the model steps below.\n"
+        )
     # Keep long entries in supporting files, with the same relative paths.
     if len((header + prefix + body).encode()) > 8000:
         add(folder + "/instructions.md", body)
@@ -232,11 +240,16 @@ def runtime_files(target="codex"):
     if target == "codex":
         add("plugin.json", HOST / "plugin.json")
         add("assets/devflow.svg", HOST / "assets/devflow.svg")
+        add("hooks/hooks.json", HOST / "hooks/hooks.json")
+        add("hooks/session-start.ps1", HOST / "hooks/session-start.ps1")
     else:
         manifest = json.loads((claude.HOST / "plugin.json").read_text())
         manifest["version"] = VERSION
         add(".claude-plugin/plugin.json", json.dumps(manifest, indent=2) + "\n")
+        add("hooks/hooks.json", claude.HOST / "hooks/hooks.json")
         notice = notice.replace("for Codex", "for Claude Code")
+    for name in ("session-start.sh", "mode-routing.md"):
+        add(f"hooks/{name}", SHARED / "hooks" / name)
     add(
         "LICENSE",
         "\n".join(

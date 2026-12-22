@@ -1,9 +1,14 @@
 """Check the Claude Code marketplace and the installed workflow paths."""
 
 import json
+import os
 import re
+import shlex
+import subprocess
+import tempfile
 import unittest
 import zipfile
+from pathlib import Path
 
 import yaml
 
@@ -25,13 +30,46 @@ class ClaudePackage(unittest.TestCase):
         self.assertEqual(manifest["version"], build.VERSION)
         self.assertEqual(
             {p.name for p in PLUGIN.iterdir()},
-            {".claude-plugin", "LICENSE", "skills", "agents"},
+            {".claude-plugin", "LICENSE", "skills", "agents", "hooks"},
         )
         agents = {
             yaml.safe_load(p.read_text().split("---\n", 2)[1])["name"]
             for p in (PLUGIN / "agents").glob("*.md")
         }
         self.assertEqual(agents, {"poteto-agent", "comment-sicko"})
+
+    def test_session_start_uses_claude_mode_setting(self):
+        config = json.loads((PLUGIN / "hooks/hooks.json").read_text())
+        [group] = config["hooks"]["SessionStart"]
+        [hook] = group["hooks"]
+        self.assertRegex("startup", group["matcher"])
+        command = shlex.split(
+            hook["command"].replace("${CLAUDE_PLUGIN_ROOT}", str(PLUGIN))
+        )
+        mode_path = str(PLUGIN / "skills/mode/SKILL.md")
+        with tempfile.TemporaryDirectory() as scratch:
+            home = Path(scratch)
+            claude_home = home / "Claude profile"
+            claude_home.mkdir()
+            codex_home = home / ".codex"
+            codex_home.mkdir()
+            (codex_home / "devflow-mode").write_text("off\n")
+            env = {
+                "HOME": str(home),
+                "CLAUDE_CONFIG_DIR": str(claude_home),
+                "CODEX_HOME": str(codex_home),
+                "PATH": os.environ["PATH"],
+            }
+            self.assertIn(
+                mode_path, subprocess.check_output(command, env=env, text=True)
+            )
+            setting = claude_home / "devflow-mode"
+            setting.write_bytes(b"off\r\n")
+            self.assertEqual(subprocess.check_output(command, env=env, text=True), "")
+            setting.write_text("on\n")
+            self.assertIn(
+                mode_path, subprocess.check_output(command, env=env, text=True)
+            )
 
     def test_invocation_and_playbooks(self):
         skills = PLUGIN / "skills"

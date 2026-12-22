@@ -10,7 +10,7 @@
     },
     "setup-pstack": {
       "name": "setup",
-      "description": "Configure devflow's role models and reasoning budgets for Codex. Use $devflow:setup to inspect or change settings."
+      "description": "Inspect or configure DevFlow's automatic mode, role models, and reasoning budgets for Codex using $devflow:setup."
     }
   },
   "skills": [
@@ -411,8 +411,8 @@
     },
     "setup": {
       "name_prefix": "Devflow:Setup",
-      "display_name": "模型与预算配置",
-      "short_description": "查看或调整 Codex 中各角色的模型与推理预算"
+      "display_name": "工作流和模型设置",
+      "short_description": "设置自动进入 mode、角色模型和推理预算"
     },
     "sharpen": {
       "name_prefix": "Devflow:Sharpen",

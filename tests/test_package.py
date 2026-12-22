@@ -49,6 +49,7 @@ class DevflowPackage(unittest.TestCase):
         self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+$")
         openai = manifest["extensions"]["com.openai"]
         self.assertEqual(PLUGIN / openai["onboardingSkill"], SKILLS / "setup/SKILL.md")
+        self.assertTrue((PLUGIN / openai["hooks"]).is_file())
         ui = openai["interface"]
         self.assertEqual(ui["displayName"], "devflow")
         self.assertEqual(ui["category"], "Developer Tools")
@@ -322,7 +323,7 @@ class DevflowPackage(unittest.TestCase):
     def test_external_files_and_archive(self):
         self.assertEqual(
             {p.name for p in PLUGIN.iterdir()},
-            {"LICENSE", "plugin.json", "skills", "assets"},
+            {"LICENSE", "plugin.json", "skills", "assets", "hooks"},
         )
         self.assertEqual(
             {p.name for p in (PLUGIN / "assets").iterdir()}, {"devflow.svg"}
@@ -344,7 +345,7 @@ class DevflowPackage(unittest.TestCase):
                 for p in PLUGIN.rglob("*")
                 if p.is_file()
             }
-            self.assertEqual(len(expected), 213)
+            self.assertEqual(len(expected), 218)
             self.assertEqual(sorted(expected), sorted(archive.namelist()))
             self.assertEqual(expected, set(build.runtime_files()))
             self.assertNotIn("codex/upstream.lock.json", expected)

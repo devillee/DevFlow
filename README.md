@@ -36,11 +36,15 @@ claude plugin install devflow@devflow-claude
 |---|---|---|
 | `$devflow:mode` | `/devflow:mode` | 描述目标、约束和可验证的结果，启动相应工作流。 |
 | `$devflow:help` | `/devflow:help` | 查找合适的技能、Playbook 和示例。 |
-| `$devflow:setup` | `/devflow:setup` | 查看可用模型和预算，确认后配置各角色使用的模型。 |
+| `$devflow:setup` | `/devflow:setup` | 设置自动进入 mode，或配置角色模型和推理预算。 |
 | `$devflow:architect`、`$devflow:interrogate`、`$devflow:tdd` | `/devflow:architect`、`/devflow:interrogate`、`/devflow:tdd` | 直接调用单项技能。 |
 
+自动进入 mode 默认开启。Codex 可从 **Review hooks** 或 CLI 的 `/hooks` 信任插件钩子。Claude Code 启用插件后会载入同一份路由提示。复杂排查、架构设计和跨文件变更可以直接描述任务，简单问题直接处理。
+
+在任一宿主的 `setup` 中选择关闭自动 mode，之后的新会话即可使用上表的命令手动进入。再次运行 `setup` 可以重新打开，两个宿主分别保存设置。
+
 ```text
-$devflow:mode 查清导入模块为什么漏掉最后一条记录。只做调查，不改代码。
+查清导入模块为什么漏掉最后一条记录。只做调查，不改代码。
 $devflow:mode 复现最后一条记录丢失，修复后用同一输入验证。只保留本地修改。
 ```
 

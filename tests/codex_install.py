@@ -125,7 +125,7 @@ def discovery(wd, env):
             p.terminate()
 
 
-def capture(wd, env, prompt, reads=(), *, persist=False):
+def capture(wd, env, prompt, reads=(), *, persist=False, run_hooks=False):
     """Use scripted read-only tool calls to verify file delivery, not model reasoning."""
     messages = []
 
@@ -209,6 +209,9 @@ def capture(wd, env, prompt, reads=(), *, persist=False):
         ]
         if not persist:
             args.append("--ephemeral")
+        if run_hooks:
+            # The ZIP was built from this checkout and is loaded into a scratch home.
+            args.append("--dangerously-bypass-hook-trust")
         args += ["-c", 'model_provider="localcheck"']
         for k, v in cfg["model_providers.localcheck"].items():
             args += ["-c", "model_providers.localcheck." + k + "=" + json.dumps(v)]
@@ -335,6 +338,21 @@ def main():
         assert listed == {"devflow:setup"} and "<name>devflow:" not in control, listed
         print("Only devflow:setup offered implicitly", flush=True)
         check_history(wd, env, cached)
+
+        routing = (cached / "hooks/mode-routing.md").read_text().strip()
+        mode = cached / "skills/mode/SKILL.md"
+        setting = Path(env["CODEX_HOME"]) / "devflow-mode"
+        prompt = "Investigate why the import drops its final record."
+        assert routing not in control
+        for value in (None, "off", "on"):
+            if value is not None:
+                setting.write_text(value + "\n")
+            body = capture(wd, env, prompt, run_hooks=True)
+            assert (routing in body) == (value != "off"), value
+            assert (str(mode) in body) == (value != "off"), value
+            assert "<name>devflow:mode</name>" not in body, value
+        setting.write_text("off\n")
+        print("SessionStart routing checked with the default, Off, and On", flush=True)
 
         def check(name):
             path = cached / "skills" / name.split(":")[1] / "SKILL.md"

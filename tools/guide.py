@@ -39,7 +39,6 @@ def help_for_host(body, target):
             "then `codex plugin add devflow@devflow-codex`."
         )
         dispatch = "use the poteto-agent instructions through the Codex adapter"
-        setup = "../setup/instructions.md"
     else:
         host, adapter = "Claude Code", "claude.md"
         install = (
@@ -47,7 +46,6 @@ def help_for_host(body, target):
             "then `claude plugin install devflow@devflow-claude`."
         )
         dispatch = "start the `devflow:poteto-agent` Agent with the installed mode path"
-        setup = "../setup/SKILL.md"
     ref = f"[{host} adapter](../mode/references/{adapter})"
     body = re.sub(r"(?m)^\| .*?\(\.\./make-bot-ui/SKILL\.md\).*\n", "", body)
     body = re.sub(
@@ -63,7 +61,7 @@ def help_for_host(body, target):
         "Fix a misbehaving skill as a separate change",
     )
     body = body.replace(
-        "a Custom Mode keeps it on", "they can explicitly invoke the mode for each task"
+        "a Custom Mode keeps it on", "automatic mode can route similar tasks in new sessions"
     )
     body = body.replace(
         "1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar.",
@@ -93,15 +91,25 @@ def help_for_host(body, target):
     )
     body = body.replace(
         "It was started with Enter. Start it as a Custom Mode, or start each task with",
-        "Start each new task with",
+        "Check automatic mode in `/setup-pstack`, then start a new session or use",
     )
     body = body.replace(
         "Typing `/principle-<name>`",
         ("Typing `$devflow:principle-<name>`" if codex else "Typing `/devflow:principle-<name>`"),
     )
     body = body.replace(
-        "Only `/setup-pstack` loads from the user's words.",
-        "Only `/setup-pstack` allows implicit selection.",
+        "Installing changes nothing until the user invokes a skill. Only `/setup-pstack` loads from the user's words.",
+        "When the session hook is active, ordinary requests for substantial engineering work can enter mode.",
+    ).replace(
+        "Only `/setup-pstack` loads from the user's words. The others load when the user types them or when `/poteto-mode` runs them, and it doesn't run every skill.",
+        "Check automatic mode in `/setup-pstack`. Invoke a specific skill by name when you want to choose the entry yourself.",
+    )
+    body = body.replace(
+        "It asks for a reasoning budget, maps a model to each role, and writes a rule.",
+        "It offers automatic mode separately from configuring role models and a reasoning budget.",
+    ).replace(
+        "Start a real task with `/poteto-mode`, a goal, and a check that can pass or fail.",
+        "Describe the goal and a check that can pass or fail. Use `/poteto-mode` when you want to enter mode explicitly.",
     )
     body = body.replace(
         'Without `/poteto-mode`, a phrase such as "babysit this pr" can start Cursor\'s own skill for the same job instead. ',
@@ -118,7 +126,7 @@ def help_for_host(body, target):
     )
     body = re.sub(
         r"(?ms)^Whether `/poteto-mode` stays on.*?Mid-chat,",
-        "Start each new task with `/poteto-mode`. Mid-chat,",
+        "With automatic mode active, describe the task directly. Use `/poteto-mode` to enter explicitly at any time. Mid-chat,",
         body,
     )
     body = re.sub(
@@ -131,7 +139,7 @@ def help_for_host(body, target):
     # Help must work entirely from installed skills, without the source tutorials.
     links = {
         "skills and guide pages": "skills and workflow files",
-        "The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details.": f"See [setup]({setup}) for model selection.",
+        "The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details.": "See [automatic mode settings](../setup/automatic-mode.md) for the toggle.",
         "[Guide page 2](../../docs/guide/02-poteto-mode.md)": "[The recipe file](references/recipes.md)",
         "[Guide page 6](../../docs/guide/06-verify-and-ship.md)": "[Opening a PR](../mode/playbooks/opening-a-pr.md)",
         "[Guide page 8](../../docs/guide/08-principles.md)": "[The principles index](../mode/instructions.md#principles)",
