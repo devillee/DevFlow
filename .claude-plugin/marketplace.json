@@ -1,0 +1,8 @@
+{
+  "name": "devflow-claude",
+  "owner": { "name": "DevFlow" },
+  "metadata": { "description": "DevFlow engineering workflows for Claude Code" },
+  "plugins": [
+    { "name": "devflow", "source": "./plugins/devflow-claude", "category": "Developer Tools" }
+  ]
+}

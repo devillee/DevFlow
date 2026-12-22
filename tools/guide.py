@@ -10,23 +10,45 @@ ALIASES = ENTRIES["aliases"]
 SKILLS = {ALIASES.get(name, {}).get("name", name) for name in ENTRIES["skills"]}
 
 
-def display(text):
+def display(text, target="codex"):
+    codex = target == "codex"
+    prefix = "$devflow:" if codex else "/devflow:"
     for original, name in ALIASES.items():
         text = text.replace(original, name["name"])
     text = re.sub(r"\b(?:[Pp]oteto(?!-agent)|[Pp]stack)\b", "devflow", text)
     text = text.replace(
-        "~/.cursor/rules/devflow-models.mdc", "$CODEX_HOME/devflow-models.md"
+        "~/.cursor/rules/devflow-models.mdc",
+        "$CODEX_HOME/devflow-models.md" if codex else "~/.claude/devflow-models.md",
     )
-    text = text.replace(".cursor/skills", ".agents/skills")
-    text = re.sub(r"(?<![\w./-])/verify-<app>", "$verify-<app>", text)
+    text = text.replace(".cursor/skills", ".agents/skills" if codex else ".claude/skills")
+    if codex:
+        text = re.sub(r"(?<![\w./-])/verify-<app>", "$verify-<app>", text)
     return re.sub(
         r"(?<![\w./:-])/([a-z][a-z0-9-]*)\b",
-        lambda m: "$devflow:" + m[1] if m[1] in SKILLS else m[0],
+        lambda m: prefix + m[1] if m[1] in SKILLS else m[0],
         text,
     )
 
 
-def help_for_codex(body):
+def help_for_host(body, target):
+    codex = target == "codex"
+    if codex:
+        host, adapter = "Codex", "codex.md"
+        install = (
+            "`codex plugin marketplace add https://github.com/devillee/DevFlow.git --ref main`, "
+            "then `codex plugin add devflow@devflow-codex`."
+        )
+        dispatch = "use the poteto-agent instructions through the Codex adapter"
+        setup = "../setup/instructions.md"
+    else:
+        host, adapter = "Claude Code", "claude.md"
+        install = (
+            "`claude plugin marketplace add 'devillee/DevFlow#main'`, "
+            "then `claude plugin install devflow@devflow-claude`."
+        )
+        dispatch = "start the `devflow:poteto-agent` Agent with the installed mode path"
+        setup = "../setup/SKILL.md"
+    ref = f"[{host} adapter](../mode/references/{adapter})"
     body = re.sub(r"(?m)^\| .*?\(\.\./make-bot-ui/SKILL\.md\).*\n", "", body)
     body = re.sub(
         r'(?m)^- "(?:babysit this pr|land the stack|full autopilot on this queue)".*\n',
@@ -45,21 +67,37 @@ def help_for_codex(body):
     )
     body = body.replace(
         "1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar.",
-        "1. In a terminal, run `codex plugin marketplace add https://github.com/devillee/DevFlow.git --ref main`, "
-        "then `codex plugin add devflow@devflow-codex`. Start a new chat.",
+        f"1. In a terminal, run {install} Start a new chat.",
     )
-    body = body.replace("Cursor's Plan Mode", "Codex plan mode")
-    body = body.replace("`/loop` needs", "The loop needs")
+    body = body.replace("Cursor's Plan Mode", f"{host} plan mode")
+    if codex:
+        body = body.replace("`/loop` needs", "The loop needs")
+    else:
+        body = body.replace(
+            "Give each agent its own worktree, or run them as cloud agents, which each get their own machine.",
+            "Give each writing agent a separate worktree or output directory.",
+        ).replace(
+            "as cloud agents", "as Claude Code subagents"
+        ).replace(
+            "The rule applies to new chats.", "DevFlow reads the rule when selecting a worker."
+        ).replace(
+            "The rule from `/setup-pstack` applies to new chats. Start one.",
+            "Check the role's saved choice and the session's Agent model and effort settings.",
+        ).replace(
+            "which saves tokens when the chat runs on Auto or a cheaper model",
+            "which can save tokens when the session uses a lower-cost model",
+        )
     body = body.replace(
         'spawn it with `subagent_type: "poteto-agent"`',
-        "use the poteto-agent instructions through the Codex adapter",
+        dispatch,
     )
     body = body.replace(
         "It was started with Enter. Start it as a Custom Mode, or start each task with",
         "Start each new task with",
     )
     body = body.replace(
-        "Typing `/principle-<name>`", "Typing `$devflow:principle-<name>`"
+        "Typing `/principle-<name>`",
+        ("Typing `$devflow:principle-<name>`" if codex else "Typing `/devflow:principle-<name>`"),
     )
     body = body.replace(
         "Only `/setup-pstack` loads from the user's words.",
@@ -75,7 +113,7 @@ def help_for_codex(body):
     )
     body = re.sub(
         r"(?ms)^pstack is built for Cursor,.*?(?=^## Start a task)",
-        "Refer to the [Codex adapter](../mode/references/codex.md) for runtime requirements.\n\n",
+        f"Refer to the {ref} for runtime requirements.\n\n",
         body,
     )
     body = re.sub(
@@ -85,13 +123,15 @@ def help_for_codex(body):
     )
     body = re.sub(
         r"(?ms)^Not in pstack:.*?(?=^## Playbooks)",
-        "The agent reads [deslop](../mode/references/deslop.md), [control-cli](../mode/references/control-cli.md) and [control-ui](../mode/references/control-ui.md) when needed. Use the [Codex adapter](../mode/references/codex.md) for scheduling and skill authoring.\n\n",
+        "The agent reads [deslop](../mode/references/deslop.md), "
+        "[control-cli](../mode/references/control-cli.md) and [control-ui](../mode/references/control-ui.md) when needed. "
+        f"Use the {ref} for scheduling and skill authoring.\n\n",
         body,
     )
     # Help must work entirely from installed skills, without the source tutorials.
     links = {
         "skills and guide pages": "skills and workflow files",
-        "The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details.": "See [setup](../setup/instructions.md) for model selection.",
+        "The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details.": f"See [setup]({setup}) for model selection.",
         "[Guide page 2](../../docs/guide/02-poteto-mode.md)": "[The recipe file](references/recipes.md)",
         "[Guide page 6](../../docs/guide/06-verify-and-ship.md)": "[Opening a PR](../mode/playbooks/opening-a-pr.md)",
         "[Guide page 8](../../docs/guide/08-principles.md)": "[The principles index](../mode/instructions.md#principles)",
@@ -106,10 +146,11 @@ def help_for_codex(body):
     return body
 
 
-def help_reference(text):
-    text = text.replace("/loop until done", "continue until done").replace(
-        "`/loop`", "the loop"
-    )
+def help_reference(text, target="codex"):
+    if target == "codex":
+        text = text.replace("/loop until done", "continue until done").replace(
+            "`/loop`", "the loop"
+        )
     text = re.sub(
         r"(?m)^- `/poteto-mode (?:open the pr|babysit this pr|land the stack|full autopilot|autopilot these changes).*\n",
         "",
@@ -118,4 +159,4 @@ def help_reference(text):
         "## Review and ship\n",
         "## Review and deliver\n\n- `/poteto-mode prepare a local handoff. show the Gerrit review scope without pushing.`\n",
     )
-    return display(text)
+    return display(text, target)

@@ -1,4 +1,4 @@
-"""Build the local Codex marketplace and the standalone devflow plugin ZIP."""
+"""Build the Codex and Claude Code marketplaces and plugin ZIPs."""
 
 import argparse
 import hashlib
@@ -10,9 +10,11 @@ import zipfile
 from pathlib import Path
 
 if __package__:
-    from .guide import display, help_for_codex, help_reference
+    from . import claude
+    from .guide import display, help_for_host, help_reference
 else:
-    from guide import display, help_for_codex, help_reference
+    import claude
+    from guide import display, help_for_host, help_reference
 
 ROOT = Path(__file__).resolve().parents[1]
 HOST = ROOT / "adapters/codex"
@@ -22,6 +24,10 @@ VERSION = MANIFEST["version"]
 ARCHIVE = f"devflow-codex-{VERSION}.zip"
 MARKETPLACE_MANIFEST = Path(".agents/plugins/marketplace.json")
 PLUGIN_DIR = Path("plugins/devflow")
+MARKETPLACES = {
+    "codex": (MARKETPLACE_MANIFEST, PLUGIN_DIR, ARCHIVE),
+    "claude": (claude.CATALOG, claude.PLUGIN_DIR, f"devflow-claude-{VERSION}.zip"),
+}
 UPSTREAM = ROOT / "upstream" / LOCK["pstack"]["path"]
 KIT = ROOT / "upstream/cursor-team-kit"
 ENTRY_RULES = json.loads((HOST / "entries.json").read_text())
@@ -29,6 +35,8 @@ ALIASES = ENTRY_RULES["aliases"]
 INTERFACES = ENTRY_RULES["interfaces"]
 BINDINGS = json.loads((HOST / "bindings.json").read_text())
 SKILLS = set(ENTRY_RULES["skills"])
+COMMAND_NAMES = {name: ALIASES.get(name, {}).get("name", name) for name in SKILLS}
+COMMAND_NAMES.update({name: name for name in COMMAND_NAMES.values()})
 MODE = UPSTREAM / "skills/poteto-mode"
 ADAPTER = "\nRead [the Codex adapter](../mode/references/codex.md) once per context before following this skill. Use it for host bindings only.\n"
 IGNORED = {".DS_Store", "__pycache__", "node_modules"}
@@ -100,31 +108,57 @@ def entry(source):
     )
 
 
-def bind_body(original, body):
+def bind_body(original, body, target="codex"):
     if original == "poteto-help":
-        return display(help_for_codex(body))
-    for binding in BINDINGS:
-        expected = binding["targets"].get(original)
-        if expected is None:
-            continue
-        old = binding["from"]
-        if not old or body.count(old) != expected:
-            raise ValueError(f"Unexpected binding target in {original}: {old}")
-        body = body.replace(old, binding["to"])
+        body = display(help_for_host(body, target), target)
+    else:
+        for binding in BINDINGS:
+            expected = binding["targets"].get(original)
+            if expected is None:
+                continue
+            old = binding["from"]
+            if not old or body.count(old) != expected:
+                raise ValueError(f"Unexpected binding target in {original}: {old}")
+            body = body.replace(old, binding["to"])
+    if target == "claude":
+        body = claude.bind(original, body, COMMAND_NAMES)
     return body
 
 
-def render_skill(source, add):
+def render_skill(source, add, target):
     name, header, explicit = entry(source)
     original = source.parent.name
     folder = f"skills/{name}"
-    body = bind_body(original, source.read_text().split("---\n", 2)[2])
-    prefix = ADAPTER if name in ENTRY_RULES["requiresAdapter"] else ""
-    # Codex CLI 0.179 clipped the plugin entry after ~8 kB. Keep the original relative base.
+    _, original_header, original_body = source.read_text().split("---\n", 2)
+    body = bind_body(original, original_body, target)
+    adapter = ADAPTER
+    if target == "claude":
+        adapter = claude.ADAPTER
+        if name == "setup":
+            header = header.replace("for Codex", "for Claude Code")
+            body = "\n" + (claude.HOST / "setup.md").read_text()
+        header = claude.commands(header, COMMAND_NAMES).removesuffix("---\n")
+        if explicit:
+            header += "disable-model-invocation: true\n"
+        for line in original_header.splitlines():
+            if line.startswith("paths: "):
+                header += line + "\n"
+        header += "---\n"
+
+    prefix = adapter if name in ENTRY_RULES["requiresAdapter"] else ""
+    # Keep long entries in supporting files, with the same relative paths.
     if len((header + prefix + body).encode()) > 8000:
         add(folder + "/instructions.md", body)
         body = "\nRead [the full skill](./instructions.md) in full before acting. Follow it from this directory.\n"
     add(folder + "/SKILL.md", header + prefix + body)
+
+    if target == "codex":
+        render_codex_interface(name, explicit, add)
+    for rel in ENTRY_RULES["resources"].get(original, []):
+        add(f"{folder}/{rel}", source.parent / rel)
+
+
+def render_codex_interface(name, explicit, add):
     interface = INTERFACES[name]
     display_name = f"{interface['name_prefix']} {interface['display_name']}"
     if len(display_name) > 64:
@@ -139,12 +173,10 @@ def render_skill(source, add):
     )
     if explicit:
         metadata += "\npolicy:\n  allow_implicit_invocation: false\n"
-    add(folder + "/agents/openai.yaml", metadata)
-    for rel in ENTRY_RULES["resources"].get(original, []):
-        add(f"{folder}/{rel}", source.parent / rel)
+    add(f"skills/{name}/agents/openai.yaml", metadata)
 
 
-def runtime_files():
+def runtime_files(target="codex"):
     """Resolve one allowlist for both outputs. Never include a directory by discovery."""
     verify_tree(UPSTREAM)
     if (
@@ -196,17 +228,23 @@ def runtime_files():
             data = source.encode("utf-8")
         files[name] = data, mode
 
-    add("plugin.json", HOST / "plugin.json")
-    add("assets/devflow.svg", HOST / "assets/devflow.svg")
+    notice = (HOST / "NOTICE.md").read_text()
+    if target == "codex":
+        add("plugin.json", HOST / "plugin.json")
+        add("assets/devflow.svg", HOST / "assets/devflow.svg")
+    else:
+        manifest = json.loads((claude.HOST / "plugin.json").read_text())
+        manifest["version"] = VERSION
+        add(".claude-plugin/plugin.json", json.dumps(manifest, indent=2) + "\n")
+        notice = notice.replace("for Codex", "for Claude Code")
     add(
         "LICENSE",
         "\n".join(
-            p.read_text()
-            for p in (HOST / "NOTICE.md", UPSTREAM / "LICENSE", KIT / "LICENSE")
+            (notice, (UPSTREAM / "LICENSE").read_text(), (KIT / "LICENSE").read_text())
         ),
     )
     for original in ENTRY_RULES["skills"]:
-        render_skill(UPSTREAM / "skills" / original / "SKILL.md", add)
+        render_skill(UPSTREAM / "skills" / original / "SKILL.md", add, target)
     for name in ENTRY_RULES["requiresAdapter"]:
         if f"skills/{name}/SKILL.md" not in files:
             raise ValueError(f"Missing adapter consumer: {name}")
@@ -218,18 +256,29 @@ def runtime_files():
         else:
             add(
                 f"skills/mode/{rel}",
-                bind_body(f"poteto-mode/{rel}", (MODE / rel).read_text()),
+                bind_body(f"poteto-mode/{rel}", (MODE / rel).read_text(), target),
             )
     add("skills/mode/scripts/worktree-audit.sh", HOST / "overrides/worktree-audit.sh")
-    add("skills/mode/scripts/history.py", HOST / "history.py")
-    add("skills/mode/references/codex.md", HOST / "adapter.md")
-    for role in ("poteto-agent", "comment-sicko"):
-        add(f"skills/mode/references/roles/{role}.md", UPSTREAM / f"agents/{role}.md")
+    if target == "codex":
+        add("skills/mode/scripts/history.py", HOST / "history.py")
+        add("skills/mode/references/codex.md", HOST / "adapter.md")
+        for role in ("poteto-agent", "comment-sicko"):
+            add(f"skills/mode/references/roles/{role}.md", UPSTREAM / f"agents/{role}.md")
+    else:
+        add("skills/mode/references/claude.md", claude.HOST / "adapter.md")
+        add("skills/mode/references/models.md", claude.HOST / "models.md")
+        add("agents/poteto-agent.md", claude.HOST / "poteto-agent.md")
+        add(
+            "agents/comment-sicko.md",
+            claude.commands(
+                (UPSTREAM / "agents/comment-sicko.md").read_text(), COMMAND_NAMES
+            ),
+        )
     for tool in ("deslop", "control-cli", "control-ui"):
         add(f"skills/mode/references/{tool}.md", KIT / f"skills/{tool}/SKILL.md")
     for name in ("prompting.md", "recipes.md"):
         source = UPSTREAM / "skills/poteto-help/references" / name
-        add(f"skills/help/references/{name}", help_reference(source.read_text()))
+        add(f"skills/help/references/{name}", help_reference(source.read_text(), target))
 
     # Node must treat the TypeScript entry as ESM even under a CommonJS parent.
     module = "skills/statechart/scripts/package.json"
@@ -259,24 +308,34 @@ def pack(files, target):
 def build(out):
     out.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
-        tmp = Path(tmp)
-        market = tmp / "codex"
-        files = runtime_files()
-        write_plugin(market / PLUGIN_DIR, files)
-        catalog = market / MARKETPLACE_MANIFEST
-        catalog.parent.mkdir(parents=True)
-        shutil.copyfile(ROOT / MARKETPLACE_MANIFEST, catalog)
-        pack(files, tmp / ARCHIVE)
-        current = out / "codex"
-        if current.exists():
-            if (
-                current.is_symlink()
-                or not (current / MARKETPLACE_MANIFEST).is_file()
+        stage = Path(tmp)
+        for host, (catalog_path, plugin_dir, archive) in MARKETPLACES.items():
+            current = out / host
+            if current.is_symlink() or (
+                current.exists() and not (current / catalog_path).is_file()
             ):
                 raise ValueError(f"Not a generated marketplace: {current}")
-            current.rename(tmp / "previous")
-        market.rename(current)
-        (tmp / ARCHIVE).replace(out / ARCHIVE)
+            files = runtime_files(host)
+            write_plugin(stage / host / plugin_dir, files)
+            catalog = stage / host / catalog_path
+            catalog.parent.mkdir(parents=True)
+            shutil.copyfile(ROOT / catalog_path, catalog)
+            pack(files, stage / archive)
+
+        for host, (_, _, archive) in MARKETPLACES.items():
+            replace_directory(stage / host, out / host, stage / f"previous-{host}")
+            (stage / archive).replace(out / archive)
+
+
+def replace_directory(staged, current, previous):
+    if current.exists():
+        current.rename(previous)
+    try:
+        staged.rename(current)
+    except OSError:
+        if previous.exists():
+            previous.rename(current)
+        raise
 
 
 def check(out):
@@ -284,42 +343,34 @@ def check(out):
     with tempfile.TemporaryDirectory() as tmp:
         ref = Path(tmp)
         build(ref)
-        if git_object(ref / "codex") != git_object(out / "codex"):
-            raise ValueError("Marketplace differs from a clean build")
-        with (
-            zipfile.ZipFile(out / ARCHIVE) as actual,
-            zipfile.ZipFile(ref / ARCHIVE) as expected,
-        ):
-            if actual.namelist() != expected.namelist():
-                raise ValueError("ZIP file list differs from a clean build")
-            for file in expected.namelist():
-                if (
-                    actual.read(file) != expected.read(file)
-                    or actual.getinfo(file).external_attr
-                    != expected.getinfo(file).external_attr
-                ):
-                    raise ValueError(f"Changed ZIP entry: {file}")
+        for host, (_, _, archive) in MARKETPLACES.items():
+            if git_object(ref / host) != git_object(out / host):
+                raise ValueError(f"Marketplace for {host} differs from a clean build")
+            with (
+                zipfile.ZipFile(out / archive) as actual,
+                zipfile.ZipFile(ref / archive) as expected,
+            ):
+                if actual.namelist() != expected.namelist():
+                    raise ValueError(f"ZIP file list differs from a clean build: {archive}")
+                for file in expected.namelist():
+                    if (
+                        actual.read(file) != expected.read(file)
+                        or actual.getinfo(file).external_attr
+                        != expected.getinfo(file).external_attr
+                    ):
+                        raise ValueError(f"Changed ZIP entry in {archive}: {file}")
 
 
 def sync_marketplace(out, root):
-    """Replace the package published by the root marketplace."""
-    plugin = root / PLUGIN_DIR
-    plugin.parent.mkdir(parents=True, exist_ok=True)
-
+    """Replace the packages published by the Git marketplaces."""
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         stage = Path(tmp)
-        staged_plugin = stage / plugin.name
-        previous_plugin = stage / "previous"
-        shutil.copytree(out / "codex" / PLUGIN_DIR, staged_plugin)
-
-        if plugin.exists():
-            plugin.rename(previous_plugin)
-        try:
-            staged_plugin.rename(plugin)
-        except OSError:
-            if previous_plugin.exists():
-                previous_plugin.rename(plugin)
-            raise
+        for host, (_, plugin_dir, _) in MARKETPLACES.items():
+            shutil.copytree(out / host / plugin_dir, stage / plugin_dir)
+        for host, (_, plugin_dir, _) in MARKETPLACES.items():
+            plugin = root / plugin_dir
+            plugin.parent.mkdir(parents=True, exist_ok=True)
+            replace_directory(stage / plugin_dir, plugin, stage / f"previous-{host}")
 
 
 if __name__ == "__main__":
@@ -342,7 +393,7 @@ if __name__ == "__main__":
     check(out)
     if args.sync_marketplace:
         sync_marketplace(out, ROOT)
-        print(f"Synced {PLUGIN_DIR}/")
-    print(
-        f"{out / ARCHIVE}   pstack {LOCK['pstackVersion']}   {LOCK['pstack']['tree']}"
-    )
+        for _, plugin_dir, _ in MARKETPLACES.values():
+            print(f"Synced {plugin_dir}/")
+    for _, _, archive in MARKETPLACES.values():
+        print(f"{out / archive}   pstack {LOCK['pstackVersion']}   {LOCK['pstack']['tree']}")

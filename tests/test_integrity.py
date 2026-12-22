@@ -123,6 +123,11 @@ class Integrity(unittest.TestCase):
             self.assertEqual(
                 build.git_object(plugin), build.git_object(market / build.PLUGIN_DIR)
             )
+            claude_dir = build.MARKETPLACES["claude"][1]
+            self.assertEqual(
+                build.git_object(root / claude_dir),
+                build.git_object(out / "claude" / claude_dir),
+            )
             self.assertEqual(catalog.read_text(), "repository catalog")
             self.assertFalse(stale.exists())
             self.assertEqual((sibling / "plugin.json").read_text(), "other plugin")
