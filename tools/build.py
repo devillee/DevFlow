@@ -150,9 +150,13 @@ def render_skill(source, add, target):
     if name == "setup":
         add(folder + "/automatic-mode.md", SHARED / "setup-mode.md")
         prefix += (
+            "\nFor a request about external review or its gateway, follow only "
+            "[external review setup](../mode/references/external-review.md#setup).\n"
             "\nFor full setup or requests about automatic mode, start with "
             "[automatic mode settings](./automatic-mode.md). For full setup or requests about "
-            "role models and budgets, follow the model steps below.\n"
+            "role models and budgets, follow the model steps below. During full setup, "
+            "offer [external review setup](../mode/references/external-review.md#setup) "
+            "after the model choices.\n"
         )
     # Keep long entries in supporting files, with the same relative paths.
     if len((header + prefix + body).encode()) > 8000:
@@ -272,6 +276,8 @@ def runtime_files(target="codex"):
                 bind_body(f"poteto-mode/{rel}", (MODE / rel).read_text(), target),
             )
     add("skills/mode/scripts/worktree-audit.sh", HOST / "overrides/worktree-audit.sh")
+    add("skills/mode/scripts/external_review.py", SHARED / "external_review.py")
+    add("skills/mode/references/external-review.md", SHARED / "external-review.md")
     if target == "codex":
         add("skills/mode/scripts/history.py", HOST / "history.py")
         add("skills/mode/references/codex.md", HOST / "adapter.md")

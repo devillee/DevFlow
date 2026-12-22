@@ -98,6 +98,39 @@ class ClaudePackage(unittest.TestCase):
         self.assertIn("claude plugin install devflow@devflow-claude", help_text)
         self.assertIn("`/devflow:mode`", help_text)
 
+    def test_external_review_entry_points(self):
+        for plugin in (DIST / "codex" / build.PLUGIN_DIR, PLUGIN):
+            with self.subTest(plugin=plugin.name):
+                skills = plugin / "skills"
+                mode = skills / "mode"
+                self.assertEqual(
+                    (mode / "scripts/external_review.py").read_bytes(),
+                    (build.SHARED / "external_review.py").read_bytes(),
+                )
+                self.assertEqual(
+                    (mode / "references/external-review.md").read_bytes(),
+                    (build.SHARED / "external-review.md").read_bytes(),
+                )
+                self.assertIn(
+                    "../mode/references/external-review.md#setup",
+                    (skills / "setup/SKILL.md").read_text(),
+                )
+                consumers = {
+                    "arena/SKILL.md": ("arena", "record the skip"),
+                    "mode/playbooks/eval.md": (
+                        "eval",
+                        "skip the judge when deterministic checks decide the outcome",
+                    ),
+                    "show-me-your-work/SKILL.md": ("show-me-your-work", "audit unmet"),
+                    "no-prose/SKILL.md": ("no-prose", "leave the ablation inconclusive"),
+                }
+                for path, (workflow, outcome_rule) in consumers.items():
+                    with self.subTest(workflow=workflow):
+                        text = (skills / path).read_text()
+                        self.assertIn("external-review.md", text)
+                        self.assertIn(f"workflow `{workflow}`", text)
+                        self.assertIn(outcome_rule, text)
+
     def test_installed_links_and_archive(self):
         for path in PLUGIN.rglob("*.md"):
             text = path.read_text()

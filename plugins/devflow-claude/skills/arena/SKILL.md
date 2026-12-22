@@ -16,7 +16,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Read the `arena runners` line in the [role defaults and setup overrides](../mode/references/models.md). Use at least two available Claude model seats and state their aliases and efforts. Repeat a seat only for generation-bound work. Treat all Claude model families as one provider.
+3. Read the `arena runners` line in the [role defaults and setup overrides](../mode/references/models.md). Use at least two available Claude model seats and state their aliases and efforts. Repeat a seat only for generation-bound work. Count Claude families as Anthropic when they resolve to Claude models. For a gateway-mapped alias, use its confirmed model vendor.
 4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
@@ -27,7 +27,9 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-Wait for all Phase B candidates. Claude Code's native Agent tool uses Claude models. Record the skipped cross-vendor judge and continue to Phase D.
+Wait for all Phase B candidates. Read `arena cross-judge pool` from the [role defaults and setup overrides](../mode/references/models.md). The default native pool is empty. Try eligible native Agent entries in order as read-only judges. The vendor check compares the judge with the parent. Fable and other Claude models count as Anthropic. Inheritance entries use the parent vendor. For an unknown parent, use the first real entry and disclose that the vendor check could not run. If Agent rejects an entry, try a supported model in that family, then the next eligible entry. The judge scores every candidate by anonymous label on each rubric criterion and recommends a base.
+
+When the native selection leaves no usable judge, follow [external review](../mode/references/external-review.md) with workflow `arena` before recording a skip. Keep one read-only judge and the same rubric. Disclose an unverified vendor comparison when the parent's vendor is unknown. If neither route yields a usable judge, record the skip and continue to Phase D.
 
 ## Phase D: Pick a base
 

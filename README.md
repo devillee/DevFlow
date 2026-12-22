@@ -36,7 +36,7 @@ claude plugin install devflow@devflow-claude
 |---|---|---|
 | `$devflow:mode` | `/devflow:mode` | 描述目标、约束和可验证的结果，启动相应工作流。 |
 | `$devflow:help` | `/devflow:help` | 查找合适的技能、Playbook 和示例。 |
-| `$devflow:setup` | `/devflow:setup` | 设置自动进入 mode，或配置角色模型和推理预算。 |
+| `$devflow:setup` | `/devflow:setup` | 配置自动 mode、角色模型、推理预算和外部评审。 |
 | `$devflow:architect`、`$devflow:interrogate`、`$devflow:tdd` | `/devflow:architect`、`/devflow:interrogate`、`/devflow:tdd` | 直接调用单项技能。 |
 
 自动进入 mode 默认开启。Codex 可从 **Review hooks** 或 CLI 的 `/hooks` 信任插件钩子。Claude Code 启用插件后会载入同一份路由提示。复杂排查、架构设计和跨文件变更可以直接描述任务，简单问题直接处理。
@@ -50,7 +50,11 @@ $devflow:mode 复现最后一条记录丢失，修复后用同一输入验证。
 
 默认在本地交付。每次向 Gerrit 送审前，先确认实际目标和待推送的完整提交集合。[交付规则](docs/delivery.md)
 
-Claude Code 通过原生 Agent 运行子任务，使用当前环境可用的 Claude 模型。Arena 会记录跨厂商评审缺席，再继续比较候选方案。
+### 外部评审
+
+当宿主找不到符合要求的原生评审时，Arena、Eval、Show Me Your Work 和 No Prose 可以调用同一个 OpenAI 兼容网关。运行 `$devflow:setup 外部评审` 或 `/devflow:setup 外部评审`，填写 API 基础地址、凭据环境变量名，以及按优先级排列的模型 ID 和实际模型厂商。Setup 会先用合成输入验证调用。该功能需要 Python 3.9 或更新版本。
+
+开启后，两个宿主从同一份用户配置读取连接，并按各自工作流的范围将候选材料或审计证据提交给该网关。换网关、轮换凭据或调整模型时，重新进入 setup 的外部评审选项即可。Arena 可记录评审缺席，Eval 的确定性检查优先，要求独立审计或盲评的工作流仍需获得有效的异厂商结果。 [配置和调用约定](adapters/shared/external-review.md)
 
 ## 开发与发布
 

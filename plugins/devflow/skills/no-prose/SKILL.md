@@ -37,7 +37,7 @@ Follow the [Eval playbook](../mode/playbooks/eval.md) of the **poteto-mode** ski
    - Condition B has domain-only instructions.
    - Condition C has minimal root instructions only, with zero skills and zero extra docs.
 4. Audit every run's raw transcript for actual file opens and leaks. Distinguish files the agent actually opened from files merely sitting in the system prompt, and flag any cross-condition read of git history, sibling branches, or other runs.
-5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus a separate judge model from another vendor, counterbalancing order for pairwise comparisons.
+5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus a separate judge model from another vendor, counterbalancing order for pairwise comparisons. When the native judge is unavailable, use [external review](../mode/references/external-review.md) with workflow `no-prose`. When this blinded eval runs, require both the probes and a verified independent judge. Missing independent scores leave the ablation inconclusive. Apply the prune rule only to verified results.
 
 ## 4. Report, prune by the rule, and encode failures
 

@@ -28,6 +28,8 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 After all Phase B candidates complete, spawn one readonly judge from the `arena cross-judge pool` line in `$CODEX_HOME/devflow-models.md`, by default `claude-opus-5-5-high-fast`, `gemini-4-neon-xhigh`. The judge is never from the parent's vendor, and Fable counts as Claude for that check, so use the first entry from another vendor. An `auto` or `inherit-parent` entry is the parent model. If you do not know the parent's model, use the first real slug and say that the vendor check did not run. If the Task tool rejects a slug, use the nearest valid slug of the same family, then the next such entry, or skip the judge, and say so. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
 
+When the native selection leaves no usable judge, follow [external review](../mode/references/external-review.md) with workflow `arena` before recording a skip. Keep one read-only judge and the same rubric. Disclose an unverified vendor comparison when the parent's vendor is unknown. If neither route yields a usable judge, record the skip and continue to Phase D.
+
 ## Phase D: Pick a base
 
 Read every candidate end to end before picking. Score each against the rubric criterion by criterion, not on holistic feel, and compare with the cross-judge when Phase C ran one. Agreement on the base confirms the pick. Disagreement means one of you is biased or the rubric was ambiguous. Read both rationales before deciding.

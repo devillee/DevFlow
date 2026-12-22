@@ -150,6 +150,36 @@
     "targets": {"no-prose": 1}
   },
   {
+    "reason": "Try the shared gateway before taking Arena's allowed judge skip",
+    "from": "## Phase D: Pick a base",
+    "to": "When the native selection leaves no usable judge, follow [external review](../mode/references/external-review.md) with workflow `arena` before recording a skip. Keep one read-only judge and the same rubric. Disclose an unverified vendor comparison when the parent's vendor is unknown. If neither route yields a usable judge, record the skip and continue to Phase D.\n\n## Phase D: Pick a base",
+    "targets": {"arena": 1}
+  },
+  {
+    "reason": "Keep Eval's deterministic shortcut and use a single external judge for blind comparisons",
+    "from": "Judge sees outputs by sanitized label and the subjective rubric only. Never a model name.",
+    "to": "Judge sees outputs by sanitized label and the subjective rubric only. Never a model name. When a subjective judge is needed and the native route is unavailable, use [external review](../references/external-review.md) with workflow `eval`. For pairwise judging include both counterbalanced prompts in one call to the same reviewer. Report an unresolved subjective result if no usable judgment is available.",
+    "targets": {"poteto-mode/playbooks/eval.md": 1}
+  },
+  {
+    "reason": "Allow an independent external audit without satisfying it with self-review",
+    "from": "Before handing back, spawn a subagent on another vendor's model than the one that did the work.",
+    "to": "Before handing back, obtain a review from a model whose vendor differs from the model that did the work. Use an eligible native subagent first. When unavailable, use [external review](../mode/references/external-review.md) with workflow `show-me-your-work`. Provide the scoped decision trail and relevant transcript evidence for this run.",
+    "targets": {"show-me-your-work": 1}
+  },
+  {
+    "reason": "Name the reviewer only when the audit actually ran",
+    "from": "Lead with the reviewer's model on its own line (`reviewed by <model>`), then list each flag pointing to specific rows or moments.",
+    "to": "When the independent audit ran, lead with the actual reviewer's model on its own line (`reviewed by <model>`), then list each flag pointing to specific rows or moments. If no verified independent review is available, mark the audit unmet and give the reason in Attention.",
+    "targets": {"show-me-your-work": 1}
+  },
+  {
+    "reason": "Keep independently graded and counterbalanced ablations when the native judge is unavailable",
+    "from": "Score with automated probe tests plus a separate judge model from another vendor, counterbalancing order for pairwise comparisons.",
+    "to": "Score with automated probe tests plus a separate judge model from another vendor, counterbalancing order for pairwise comparisons. When the native judge is unavailable, use [external review](../mode/references/external-review.md) with workflow `no-prose`. When this blinded eval runs, require both the probes and a verified independent judge. Missing independent scores leave the ablation inconclusive. Apply the prune rule only to verified results.",
+    "targets": {"no-prose": 1}
+  },
+  {
     "reason": "Use the installed command for setup",
     "from": "/setup-pstack",
     "to": "$devflow:setup",

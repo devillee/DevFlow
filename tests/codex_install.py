@@ -359,9 +359,10 @@ def main():
             reads = []
             if (path.parent / "instructions.md").exists():
                 for ref in re.findall(r"\]\(([^)]+)\)", path.read_text()):
-                    dependency = (path.parent / ref).resolve()
+                    dependency = (path.parent / ref.partition("#")[0]).resolve()
                     assert dependency.is_relative_to(cached)
-                    reads.append(dependency)
+                    if dependency not in reads:
+                        reads.append(dependency)
                 assert path.parent / "instructions.md" in reads
             if name == "devflow:why":
                 reads.append(cached / "skills/mode/references/codex.md")

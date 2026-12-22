@@ -10,7 +10,7 @@
     },
     "setup-pstack": {
       "name": "setup",
-      "description": "Inspect or configure DevFlow's automatic mode, role models, and reasoning budgets for Codex using $devflow:setup."
+      "description": "Inspect or configure DevFlow's automatic mode, role models, reasoning budgets, and external review for Codex using $devflow:setup."
     }
   },
   "skills": [

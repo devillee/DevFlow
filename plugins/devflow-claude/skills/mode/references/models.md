@@ -17,4 +17,4 @@ swarm workers: sonnet high
 interrogate reviewers: opus high, sonnet high, haiku medium
 ```
 
-If the current account cannot use a default, choose an available same-role alias or inherit the session model and disclose the substitution. Keep Arena's minimum of two independent candidates. The native Claude Code Agent tool has no cross-vendor seat. Arena records the skipped cross-judge and continues. A workflow requiring an independent provider still needs that provider's evidence.
+If the current account cannot use a default, choose an available same-role alias or inherit the session model and disclose the substitution. Keep Arena's minimum of two independent candidates. For a review that requires a different vendor, check the effective vendor of the model, including any gateway alias. When no eligible native judge can run, consult [external review](external-review.md). Arena permits a recorded skip when no judge can run. A workflow requiring an independent provider still needs that provider's evidence.

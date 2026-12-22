@@ -132,7 +132,7 @@ class DevflowPackage(unittest.TestCase):
                     target.read_bytes(),
                     (build.HOST / "overrides" / file.name).read_bytes(),
                 )
-            elif file.stem in {"autonomous-run", "worktree-cleanup"}:
+            elif file.stem in {"autonomous-run", "eval", "worktree-cleanup"}:
                 self.check_bindings(
                     "poteto-mode/playbooks/" + file.name,
                     file.read_text(),
@@ -162,7 +162,7 @@ class DevflowPackage(unittest.TestCase):
             )
         self.assertEqual(
             {p.name for p in (dst / "scripts").iterdir()},
-            {"worktree-audit.sh", "history.py"},
+            {"worktree-audit.sh", "history.py", "external_review.py"},
         )
         self.assertFalse((dst / "references/bugbot-triage.md").exists())
         for source in build.UPSTREAM.glob("skills/*/SKILL.md"):
@@ -345,7 +345,7 @@ class DevflowPackage(unittest.TestCase):
                 for p in PLUGIN.rglob("*")
                 if p.is_file()
             }
-            self.assertEqual(len(expected), 218)
+            self.assertEqual(len(expected), 220)
             self.assertEqual(sorted(expected), sorted(archive.namelist()))
             self.assertEqual(expected, set(build.runtime_files()))
             self.assertNotIn("codex/upstream.lock.json", expected)
