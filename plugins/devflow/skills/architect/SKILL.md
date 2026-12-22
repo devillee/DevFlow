@@ -9,4 +9,4 @@ Read [the Codex adapter](../mode/references/codex.md) once per context before fo
 
 Before writing code, trace every system the change touches, then sketch two different shapes for it (types, signatures, module boundaries) and pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. Redesign instead of patching if workarounds repeat.
 
-For a large or contested design, run the **arena** skill instead of sketching alone.
+For a large or contested design, run the [arena](../arena/SKILL.md) skill instead of sketching alone.

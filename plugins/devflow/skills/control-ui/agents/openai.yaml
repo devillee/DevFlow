@@ -1,0 +1,3 @@
+interface:
+  display_name: "Devflow:Control UI 界面交互验证"
+  short_description: "操作实际浏览器或桌面界面，验证状态变化并采集截图或性能证据"

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Devflow:Control CLI 命令行交互验证"
+  short_description: "用实际终端输入验证 CLI 和 TUI，记录交互结果或性能证据"

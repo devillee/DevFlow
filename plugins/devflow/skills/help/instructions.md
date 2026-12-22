@@ -70,9 +70,12 @@ The default answer is `$devflow:mode`, which runs most of the others when its st
 | Fix a bug test-first when a cheap local test exists | [`$devflow:tdd`](../tdd/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`$devflow:typescript-best-practices`](../typescript-best-practices/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [`$devflow:no-comments`](../no-comments/SKILL.md) |
+| Clean up unnecessary code in the diff before committing | [`$devflow:deslop`](../deslop/SKILL.md) |
 | Clean AI tells out of prose | [`$devflow:unslop`](../unslop/SKILL.md) |
 | Write docs, an RFC, a README, a PR description, or a commit message to a standard | [`$devflow:technical-writing`](../technical-writing/SKILL.md) |
 | Hear the last reply again in plain words | [`$devflow:bro`](../bro/SKILL.md) |
+| Drive and inspect a real UI | [`$devflow:control-ui`](../control-ui/SKILL.md) |
+| Drive and inspect an interactive CLI or TUI | [`$devflow:control-cli`](../control-cli/SKILL.md) |
 | Give agents a scripted way to drive the app and prove behavior | [`$devflow:create-verification-skill`](../create-verification-skill/SKILL.md) |
 | Bring a verification skill and its feature map back in line with the app | [`$devflow:maintain-verification-skill`](../maintain-verification-skill/SKILL.md) |
 | Formally verify a race, invariant, or other property that tests rarely reach | [`$devflow:create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) |
@@ -99,7 +102,7 @@ Close calls:
 - `$devflow:figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
 - `$devflow:correct` starts from recurring agent mistakes and encodes fixes. `$devflow:no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 
-The agent reads [deslop](../mode/references/deslop.md), [control-cli](../mode/references/control-cli.md) and [control-ui](../mode/references/control-ui.md) when needed. Use the [Codex adapter](../mode/references/codex.md) for scheduling and skill authoring.
+Use the [Codex adapter](../mode/references/codex.md) for scheduling and skill authoring.
 
 ## Playbooks and principles
 

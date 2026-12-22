@@ -12,7 +12,7 @@ Every Gerrit push requires the user's explicit confirmation of its exact destina
 
 ## Locate the installed files
 
-The plugin root is three directories above this adapter. Use the real path from the current skill, including in a worktree. Read the corresponding installed skill directly for an internal skill call, even when it is absent from implicit discovery. For users, show the full Codex command.
+The plugin root is three directories above this adapter. Use the real path from the current skill, including in a worktree. For an internal skill call, open the linked installed `SKILL.md` and carry out the requested steps with the caller's inputs. A link to a section asks for that section. Advance past a required gate once its outcome is verified. If a gate is blocked, report the unmet step and use any fallback the workflow permits. For users, show the full Codex command.
 
 | Original identifier | Codex command | Installed file from the plugin root |
 | --- | --- | --- |
@@ -23,9 +23,14 @@ The plugin root is three directories above this adapter. Use the real path from 
 
 Read a referenced `instructions.md` in full. Resolve playbooks, references and scripts from the owning skill directory. Principle names resolve to `skills/principle-<name>/SKILL.md`. Follow a reference to a section in the already loaded skill without starting another workflow. For a new task, follow the session's automatic routing guidance when present or enter through `$devflow:mode` when the user invokes it.
 
-- For deslop, control-ui and control-cli, read `skills/mode/references/<name>.md` from the plugin root. Map create-skill to the installed skill-creator, and /visualize to the visualization skill when available.
+- When a workflow calls for deslop, run [deslop](../../deslop/SKILL.md) on the caller's diff. For control verification, run [control-ui](../../control-ui/SKILL.md) or [control-cli](../../control-cli/SKILL.md) on the target surface and capture the requested evidence.
 - Use project or user `.agents/skills/` for .cursor/skills/. A new skill's manual-only flag goes in `agents/openai.yaml` as `policy.allow_implicit_invocation: false`. Apply the TypeScript skill to its original .ts and .tsx scope. Codex has no equivalent paths field here.
 - Use available search, file and shell tools for Read, Glob, Grep and Bash. Use the plan tool if present for TodoList, otherwise track the same checklist in the conversation. Use the user-input tool for AskQuestion, or ask in chat when needed.
+
+### Host skills
+
+- For skill authoring, find `skill-creator` in the current Codex skill list, open its installed `SKILL.md`, and follow its steps for the skill in scope.
+- For a workflow that calls for visualization, resolve the available visualization skill from the current skill list. If present, open its installed `SKILL.md` and run it on the available evidence.
 
 ## Task and worker roles
 
