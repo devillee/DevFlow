@@ -15,7 +15,7 @@ else:
     from guide import display, help_for_codex, help_reference
 
 ROOT = Path(__file__).resolve().parents[1]
-HOST = ROOT / "codex"
+HOST = ROOT / "adapters/codex"
 LOCK = json.loads((ROOT / "upstream/lock.json").read_text())
 MANIFEST = json.loads((HOST / "plugin.json").read_text())
 VERSION = MANIFEST["version"]
@@ -265,7 +265,7 @@ def build(out):
         write_plugin(market / PLUGIN_DIR, files)
         catalog = market / MARKETPLACE_MANIFEST
         catalog.parent.mkdir(parents=True)
-        shutil.copyfile(HOST / "marketplace.json", catalog)
+        shutil.copyfile(ROOT / MARKETPLACE_MANIFEST, catalog)
         pack(files, tmp / ARCHIVE)
         current = out / "codex"
         if current.exists():
@@ -302,29 +302,21 @@ def check(out):
 
 
 def sync_marketplace(out, root):
-    """Install the verified distribution at the paths used by the Git marketplace."""
-    market = out / "codex"
-    catalog = root / MARKETPLACE_MANIFEST
+    """Replace the package published by the root marketplace."""
     plugin = root / PLUGIN_DIR
-    catalog.parent.mkdir(parents=True, exist_ok=True)
     plugin.parent.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         stage = Path(tmp)
-        staged_catalog = stage / catalog.name
         staged_plugin = stage / plugin.name
         previous_plugin = stage / "previous"
-        shutil.copy2(market / MARKETPLACE_MANIFEST, staged_catalog)
-        shutil.copytree(market / PLUGIN_DIR, staged_plugin)
+        shutil.copytree(out / "codex" / PLUGIN_DIR, staged_plugin)
 
         if plugin.exists():
             plugin.rename(previous_plugin)
         try:
             staged_plugin.rename(plugin)
-            staged_catalog.replace(catalog)
         except OSError:
-            if not staged_plugin.exists():
-                plugin.rename(staged_plugin)
             if previous_plugin.exists():
                 previous_plugin.rename(plugin)
             raise
@@ -341,7 +333,7 @@ if __name__ == "__main__":
     mode.add_argument(
         "--sync-marketplace",
         action="store_true",
-        help="Build and sync the installable Git marketplace in the repository root",
+        help="Build and sync the package used by the Git marketplace",
     )
     args = parser.parse_args()
     out = ROOT / "dist"
@@ -350,7 +342,7 @@ if __name__ == "__main__":
     check(out)
     if args.sync_marketplace:
         sync_marketplace(out, ROOT)
-        print(f"Synced {MARKETPLACE_MANIFEST} and {PLUGIN_DIR}/")
+        print(f"Synced {PLUGIN_DIR}/")
     print(
         f"{out / ARCHIVE}   pstack {LOCK['pstackVersion']}   {LOCK['pstack']['tree']}"
     )

@@ -31,7 +31,11 @@ def instructions(name):
 
 class DevflowPackage(unittest.TestCase):
     def test_manifest_and_marketplace(self):
-        catalog = json.loads((MARKET / ".agents/plugins/marketplace.json").read_text())
+        catalog_path = MARKET / build.MARKETPLACE_MANIFEST
+        self.assertEqual(
+            catalog_path.read_bytes(), (ROOT / build.MARKETPLACE_MANIFEST).read_bytes()
+        )
+        catalog = json.loads(catalog_path.read_text())
         [item] = catalog["plugins"]
         self.assertEqual(catalog["name"], "devflow-local")
         self.assertEqual(MARKET / item["source"]["path"], PLUGIN)

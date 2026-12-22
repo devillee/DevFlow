@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 import yaml
 
-from codex import history
+from adapters.codex import history
 from tools import build
 
 
@@ -95,30 +95,35 @@ class Integrity(unittest.TestCase):
             build.sync_marketplace(out, root)
 
             catalog = root / build.MARKETPLACE_MANIFEST
+            catalog.parent.mkdir(parents=True)
+            catalog.write_text("repository catalog")
             plugin = root / build.PLUGIN_DIR
-            catalog.write_text("old catalog")
             stale = plugin / "removed.md"
             stale.write_text("old plugin file")
             sibling = plugin.parent / "other-plugin"
             sibling.mkdir()
             (sibling / "plugin.json").write_text("other plugin")
 
+            rename = Path.rename
+
+            def fail_install(source, destination):
+                if destination == plugin and source.name == plugin.name:
+                    raise PermissionError("Cannot install the staged package")
+                return rename(source, destination)
+
             with (
-                patch.object(Path, "replace", side_effect=PermissionError),
+                patch.object(Path, "rename", fail_install),
                 self.assertRaises(PermissionError),
             ):
                 build.sync_marketplace(out, root)
-            self.assertEqual(catalog.read_text(), "old catalog")
             self.assertTrue(stale.is_file())
 
             build.sync_marketplace(out, root)
             market = out / "codex"
             self.assertEqual(
-                catalog.read_bytes(), (market / build.MARKETPLACE_MANIFEST).read_bytes()
-            )
-            self.assertEqual(
                 build.git_object(plugin), build.git_object(market / build.PLUGIN_DIR)
             )
+            self.assertEqual(catalog.read_text(), "repository catalog")
             self.assertFalse(stale.exists())
             self.assertEqual((sibling / "plugin.json").read_text(), "other plugin")
 

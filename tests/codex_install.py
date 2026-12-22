@@ -285,7 +285,8 @@ def check_history(wd, env, cached):
 def main():
     root = Path(__file__).resolve().parents[1]
     dist = root / "dist"
-    interfaces = json.loads((root / "codex/entries.json").read_text())["interfaces"]
+    entries = root / "adapters/codex/entries.json"
+    interfaces = json.loads(entries.read_text())["interfaces"]
     with installed(dist) as (wd, env, cached):
         rows, errors = discovery(wd, env)
         assert not errors, errors

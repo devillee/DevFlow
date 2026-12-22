@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[1] / "codex"
+HERE = Path(__file__).resolve().parents[1] / "adapters/codex"
 ENTRIES = json.loads((HERE / "entries.json").read_text())
 ALIASES = ENTRIES["aliases"]
 SKILLS = {ALIASES.get(name, {}).get("name", name) for name in ENTRIES["skills"]}
@@ -45,7 +45,7 @@ def help_for_codex(body):
     )
     body = body.replace(
         "1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar.",
-        "1. From the local marketplace directory, run `codex plugin marketplace add .` once, then `codex plugin add devflow@devflow-local`. Start a new chat.",
+        "1. In a terminal, run `codex plugin marketplace add devillee/DevFlow --ref main`, then `codex plugin add devflow@devflow-local`. Start a new chat.",
     )
     body = body.replace("Cursor's Plan Mode", "Codex plan mode")
     body = body.replace("`/loop` needs", "The loop needs")
