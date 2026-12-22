@@ -57,4 +57,4 @@ claude plugin validate --strict "$PWD/dist/claude/plugins/devflow-claude"
 
 ## 发布
 
-两个插件共用[插件版本号](../adapters/codex/plugin.json)。两个市场都从 GitHub 仓库的 `main` 分支读取。**Publish DevFlow plugins** 构建两个包，运行单元测试和 Claude Code CLI 严格校验，通过后把有变化的插件目录提交到 `main`。构建完成后可以用 `git pull --ff-only` 同步发布提交。[发布工作流](../.github/workflows/publish-codex.yml)
+两个插件共用[插件版本号](../adapters/codex/plugin.json)。两个市场都从 GitHub 仓库的 `main` 分支读取。**Publish DevFlow plugins** 构建两个包，运行单元测试和 Claude Code CLI 严格校验，通过后把有变化的插件目录提交到 `main`。构建完成后可以用 `git pull --ff-only` 同步发布提交。[发布工作流](../.github/workflows/publish-plugins.yml)
