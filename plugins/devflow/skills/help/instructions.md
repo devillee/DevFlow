@@ -3,7 +3,7 @@
 
 Answer the user's question about devflow, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a devflow run spends real tokens, so let them send the prompt.
 
-A message that asks for work, such as "use devflow to fix this bug", is not a help question. Read [`mode`](../mode/SKILL.md), do the work under it, and mention once that they can explicitly invoke the mode for each task.
+A message that asks for work, such as "use devflow to fix this bug", is not a help question. Read [`mode`](../mode/SKILL.md), do the work under it, and mention once that automatic mode can route similar tasks in new sessions.
 
 This file maps questions to the skills and workflow files that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, which the user may not be able to open, so link the actual installed file by its absolute path.
 
@@ -31,10 +31,10 @@ When the model rule is missing and it matters, ask whether the user wants to pic
 ## Get set up
 
 1. In a terminal, run `codex plugin marketplace add https://github.com/devillee/DevFlow.git --ref main`, then `codex plugin add devflow@devflow-codex`. Start a new chat.
-2. Run [`$devflow:setup`](../setup/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes a rule. The rule applies to new chats. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
-3. Start a real task with `$devflow:mode`, a goal, and a check that can pass or fail.
+2. Run [`$devflow:setup`](../setup/SKILL.md). It offers automatic mode separately from configuring role models and a reasoning budget. The rule applies to new chats. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
+3. Describe the goal and a check that can pass or fail. Use `$devflow:mode` when you want to enter mode explicitly.
 
-Installing changes nothing until the user invokes a skill. Only `$devflow:setup` allows implicit selection. See [setup](../setup/instructions.md) for model selection. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
+When the session hook is active, ordinary requests for substantial engineering work can enter mode. See [automatic mode settings](../setup/automatic-mode.md) for the toggle. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
 
 If cost is the worry, say where the tokens go and how to spend fewer. devflow spends extra tokens on subagents and review panels. Rerun `$devflow:setup` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on Auto or a cheaper model. A shorter panel list runs fewer subagents, one for each entry. Save `$devflow:mode` for work that needs rigor.
 
@@ -44,7 +44,7 @@ Refer to the [Codex adapter](../mode/references/codex.md) for runtime requiremen
 
 `$devflow:mode` matches the task to a playbook, copies the playbook's steps into the todo list, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. [The recipe file](references/recipes.md) has examples.
 
-Start each new task with `$devflow:mode`. Mid-chat, "new task" makes the mode match a fresh playbook. `$devflow:mode` already uses `poteto-agent` for the subagents its playbook steps spawn. To get the same style from a subagent of your own, use the poteto-agent instructions through the Codex adapter.
+With automatic mode active, describe the task directly. Use `$devflow:mode` to enter explicitly at any time. Mid-chat, "new task" makes the mode match a fresh playbook. `$devflow:mode` already uses `poteto-agent` for the subagents its playbook steps spawn. To get the same style from a subagent of your own, use the poteto-agent instructions through the Codex adapter.
 
 ## Pick a skill
 
@@ -119,11 +119,11 @@ Principles are one-rule skills that `$devflow:mode` reads and cites in its repli
 
 | Symptom | Fix |
 |---|---|
-| The mode stopped applying after a few turns | Start each new task with `$devflow:mode`. |
+| The mode stopped applying after a few turns | Check automatic mode in `$devflow:setup`, then start a new session or use `$devflow:mode`. |
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
 | A new model choice had no effect | The rule from `$devflow:setup` applies to new chats. Start one. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
-| A skill didn't load on its own | Only `$devflow:setup` allows implicit selection. The others load when the user types them or when `$devflow:mode` runs them, and it doesn't run every skill. |
+| A skill didn't load on its own | Check automatic mode in `$devflow:setup`. Invoke a specific skill by name when you want to choose the entry yourself. |
 | Parallel agents overwrote each other | Give each agent its own worktree, or run them as cloud agents, which each get their own machine. |
 | An overnight run moved but finished nothing | The loop needs a check that can pass or fail, not a duration. See [Autonomous run](../mode/playbooks/autonomous-run.md). |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |

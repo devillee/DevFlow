@@ -21,7 +21,7 @@ The plugin root is three directories above this adapter. Use the real path from 
 | setup-pstack | `$devflow:setup` | `skills/setup/SKILL.md` |
 | /name | `$devflow:name` | `skills/<name>/SKILL.md` |
 
-Read a referenced `instructions.md` in full. Resolve playbooks, references and scripts from the owning skill directory. Principle names resolve to `skills/principle-<name>/SKILL.md`. Follow a reference to a section in the already loaded skill without starting another workflow. Cursor's Custom Mode shortcut does not install a persistent Codex mode. Invoke the entry for a new task.
+Read a referenced `instructions.md` in full. Resolve playbooks, references and scripts from the owning skill directory. Principle names resolve to `skills/principle-<name>/SKILL.md`. Follow a reference to a section in the already loaded skill without starting another workflow. For a new task, follow the session's automatic routing guidance when present or enter through `$devflow:mode` when the user invokes it.
 
 - For deslop, control-ui and control-cli, read `skills/mode/references/<name>.md` from the plugin root. Map create-skill to the installed skill-creator, and /visualize to the visualization skill when available.
 - Use project or user `.agents/skills/` for .cursor/skills/. A new skill's manual-only flag goes in `agents/openai.yaml` as `policy.allow_implicit_invocation: false`. Apply the TypeScript skill to its original .ts and .tsx scope. Codex has no equivalent paths field here.

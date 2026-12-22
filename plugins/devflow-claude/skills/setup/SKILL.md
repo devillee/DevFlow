@@ -1,9 +1,11 @@
 ---
 name: setup
-description: "Configure devflow's role models and reasoning budgets for Claude Code. Use /devflow:setup to inspect or change settings."
+description: "Inspect or configure DevFlow's automatic mode, role models, and reasoning budgets for Claude Code using /devflow:setup."
 ---
 
 Read [the Claude Code adapter](../mode/references/claude.md) once per context. Resolve paths from the installed skill directory `${CLAUDE_SKILL_DIR}`.
+
+For full setup or requests about automatic mode, start with [automatic mode settings](./automatic-mode.md). For full setup or requests about role models and budgets, follow the model steps below.
 
 # Set up DevFlow on Claude Code
 
