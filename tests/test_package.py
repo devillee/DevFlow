@@ -37,7 +37,7 @@ class DevflowPackage(unittest.TestCase):
         )
         catalog = json.loads(catalog_path.read_text())
         [item] = catalog["plugins"]
-        self.assertEqual(catalog["name"], "devflow-local")
+        self.assertEqual(catalog["name"], "devflow-codex")
         self.assertEqual(MARKET / item["source"]["path"], PLUGIN)
         manifest = json.loads((PLUGIN / "plugin.json").read_text())
         self.assertEqual(
@@ -243,7 +243,11 @@ class DevflowPackage(unittest.TestCase):
             "../mode/references/control-cli.md",
         ):
             self.assertIn(f"]({resource})", help_text)
-        self.assertIn("codex plugin add devflow@devflow-local", help_text)
+        self.assertIn(
+            "codex plugin marketplace add https://github.com/devillee/DevFlow.git --ref main",
+            help_text,
+        )
+        self.assertIn("codex plugin add devflow@devflow-codex", help_text)
         self.assertIn(
             "Every Gerrit push requires explicit user confirmation", help_text
         )

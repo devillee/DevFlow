@@ -45,7 +45,8 @@ def help_for_codex(body):
     )
     body = body.replace(
         "1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar.",
-        "1. In a terminal, run `codex plugin marketplace add devillee/DevFlow --ref main`, then `codex plugin add devflow@devflow-local`. Start a new chat.",
+        "1. In a terminal, run `codex plugin marketplace add https://github.com/devillee/DevFlow.git --ref main`, "
+        "then `codex plugin add devflow@devflow-codex`. Start a new chat.",
     )
     body = body.replace("Cursor's Plan Mode", "Codex plan mode")
     body = body.replace("`/loop` needs", "The loop needs")

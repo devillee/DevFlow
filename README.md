@@ -4,16 +4,16 @@ DevFlow 是基于 pstack 的 Codex 工程工作流插件，提供 59 个技能�
 
 ## 安装与更新
 
-在 Codex 的 **Add plugin marketplace** 中填写 `devillee/DevFlow`，将 Git ref 设为 `main`，然后安装 `devflow`。私有仓库需要本机 Git 具备读取权限。
+在 Codex 的 **Add plugin marketplace** 中填写 `https://github.com/devillee/DevFlow.git`，将 Git ref 设为 `main`，然后从 **DevFlow for Codex** 市场安装 `devflow`。私有仓库需要本机 Git 具备读取权限。
 
 也可以使用 Codex CLI。
 
 ```sh
-codex plugin marketplace add devillee/DevFlow --ref main
-codex plugin add devflow@devflow-local
+codex plugin marketplace add https://github.com/devillee/DevFlow.git --ref main
+codex plugin add devflow@devflow-codex
 ```
 
-Codex 启动时检查 Git 源。需要立即更新时，运行 `codex plugin marketplace upgrade devflow-local`，再开启新会话。
+Codex 启动时检查 Git 源。需要立即更新时，运行 `codex plugin marketplace upgrade devflow-codex`，再开启新会话。
 
 ## 开始使用
 

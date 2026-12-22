@@ -1,6 +1,6 @@
 {
-  "name": "devflow-local",
-  "interface": { "displayName": "devflow" },
+  "name": "devflow-codex",
+  "interface": { "displayName": "DevFlow for Codex" },
   "plugins": [
     {
       "name": "devflow",

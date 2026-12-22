@@ -23,7 +23,7 @@
 python3 tools/build.py
 python3 tools/build.py --check
 codex plugin marketplace add "$PWD/dist/codex"
-codex plugin add devflow@devflow-local
+codex plugin add devflow@devflow-codex
 ```
 
 `dist/codex/` 是本地市场根目录，`dist/devflow-codex-<版本>.zip` 包含独立的插件目录内容。需要复查仓库将发布的目录时，运行 `python3 tools/build.py --sync-marketplace`。

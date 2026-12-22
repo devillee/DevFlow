@@ -15,7 +15,8 @@ import threading
 import zipfile
 from pathlib import Path
 
-PLUGIN = "devflow@devflow-local"
+MARKETPLACE = "devflow-codex"
+PLUGIN = f"devflow@{MARKETPLACE}"
 
 
 @contextlib.contextmanager
@@ -65,12 +66,12 @@ def installed(dist):
         assert info["version"] == version and info["pluginId"] == PLUGIN, info
         cached = Path(info["installedPath"])
         assert cached.is_relative_to(config)
-        status = plugin("list", "--marketplace", "devflow-local")["installed"]
+        status = plugin("list", "--marketplace", MARKETPLACE)["installed"]
         assert len(status) == 1 and status[0]["enabled"], status
         print(f"Installed {PLUGIN} {version} in isolated CODEX_HOME", flush=True)
         yield wd, env, cached
         plugin("remove", PLUGIN)
-        assert not plugin("list", "--marketplace", "devflow-local")["installed"]
+        assert not plugin("list", "--marketplace", MARKETPLACE)["installed"]
         print("Uninstall confirmed")
 
 
