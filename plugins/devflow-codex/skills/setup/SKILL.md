@@ -1,9 +1,13 @@
 ---
 name: setup
-description: Configure Codex native progress tracking (update_plan), role models and reasoning budgets. Use for $devflow:setup, "configure pstack models", "pstack budget", or changing pstack's model choices.
+description: Configure Codex native progress tracking (update_plan), role models, reasoning budgets and optional external review. Use for $devflow:setup, "configure pstack models", "pstack budget", or changing pstack's model choices.
 ---
 
 # DevFlow setup
+
+## External review
+
+For external review or gateway requests, follow only the Setup section of [external review](../mode/references/external-review.md). During full setup, offer this optional connection separately. Leave it unchanged unless the user opts in.
 
 ## Native progress
 

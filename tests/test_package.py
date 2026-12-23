@@ -161,10 +161,14 @@ class NativePlugins(unittest.TestCase):
         for plugin in (CODEX, CLAUDE):
             with self.subTest(plugin=plugin.name):
                 skills = plugin / "skills"
-                self.assertIn(
-                    "../mode/references/external-review.md#setup",
-                    (skills / "setup/SKILL.md").read_text(),
-                )
+                setup = (skills / "setup/SKILL.md").read_text()
+                if plugin == CODEX:
+                    self.assertIn(
+                        "Setup section of [external review](../mode/references/external-review.md)",
+                        setup,
+                    )
+                else:
+                    self.assertIn("../mode/references/external-review.md#setup", setup)
                 consumers = {
                     "arena/SKILL.md": ("arena", "record the skip"),
                     "mode/playbooks/eval.md": (
