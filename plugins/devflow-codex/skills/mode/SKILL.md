@@ -18,8 +18,8 @@ The remaining triggers live only here:
 - A fork you could settle by running something → prototype it per [`prototype.md`](playbooks/prototype.md) instead of asking.
 - Code → name the data shape first. Across a function boundary → [architect](../architect/SKILL.md). Fan-out → [swarm](../swarm/SKILL.md). Bakeoff → [arena](../arena/SKILL.md). Contested design → [interrogate](../interrogate/SKILL.md).
 - Prose, your reply included → [unslop](../unslop/SKILL.md). Docs, PR descriptions, commit messages → [technical-writing](../technical-writing/SKILL.md).
-- Before commit → [deslop](../deslop/SKILL.md) from the `cursor-team-kit` plugin. Before review → [no-comments](../no-comments/SKILL.md).
-- Shipping UI / IDE / CLI → [control-ui](../control-ui/SKILL.md) or [control-cli](../control-cli/SKILL.md) from `cursor-team-kit`.
+- Before commit → [deslop](../deslop/SKILL.md). Before review → [no-comments](../no-comments/SKILL.md).
+- Shipping UI / IDE / CLI → [control-ui](../control-ui/SKILL.md) or [control-cli](../control-cli/SKILL.md).
 - A number you measured → [benchmark-checklist](../benchmark-checklist/SKILL.md).
 - PR status → the [Babysit](playbooks/babysit.md) playbook, not Cursor's built-in babysit skill. Landing a green stack → the [Shipping](playbooks/shipping.md) playbook.
 - Bot review comments → judge each on its merits.

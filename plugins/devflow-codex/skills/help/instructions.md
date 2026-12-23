@@ -101,7 +101,7 @@ Close calls:
 
 Not in pstack:
 
-- `/deslop`, `control-cli`, and `control-ui` ship in the `cursor-team-kit` plugin.
+- DevFlow bundles [`$devflow:deslop`](../deslop/SKILL.md), [`$devflow:control-cli`](../control-cli/SKILL.md), and [`$devflow:control-ui`](../control-ui/SKILL.md).
 - `/loop` is a Cursor built-in. For skill authoring in Codex, use `$skill-creator`.
 - pstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
 

@@ -64,32 +64,42 @@ import select
 import subprocess
 import time
 
+
+def read_until(fd, marker):
+    deadline = time.monotonic() + 30
+    output = bytearray()
+    while marker not in output:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or not select.select([fd], [], [], remaining)[0]:
+            raise TimeoutError(f"Missing {marker!r} in {output!r}")
+        chunk = os.read(fd, 4096)
+        if not chunk:
+            raise EOFError(f"CLI exited before {marker!r}")
+        output.extend(chunk)
+    return output
+
+
 master_fd, slave_fd = pty.openpty()
-proc = subprocess.Popen(
-    ["<command>", "<arg>"],
-    stdin=slave_fd,
-    stdout=slave_fd,
-    stderr=slave_fd,
-    close_fds=True,
-)
-os.close(slave_fd)
-
-deadline = time.time() + 30
-buffer = b""
-while time.time() < deadline:
-    ready, _, _ = select.select([master_fd], [], [], 0.25)
-    if not ready:
-        continue
-    chunk = os.read(master_fd, 4096)
-    buffer += chunk
-    if b"<ready text>" in buffer:
-        os.write(master_fd, b"help\n")
-        break
-
-print(buffer.decode(errors="replace"))
-proc.terminate()
-os.close(master_fd)
+try:
+    with subprocess.Popen(
+        ["<command>", "<arg>"], stdin=slave_fd, stdout=slave_fd, stderr=slave_fd
+    ) as proc:
+        try:
+            os.close(slave_fd)
+            slave_fd = None
+            transcript = read_until(master_fd, b"<ready text>")
+            os.write(master_fd, b"help\n")
+            transcript.extend(read_until(master_fd, b"<help response>"))
+            print(transcript.decode(errors="replace"))
+        finally:
+            proc.terminate()
+finally:
+    os.close(master_fd)
+    if slave_fd is not None:
+        os.close(slave_fd)
 ```
+
+Replace both markers with observed output. Match the end of the help response or the next prompt so the echoed command alone cannot pass.
 
 If the CLI needs richer terminal control, use `pty.fork()` or an existing PTY library.
 
