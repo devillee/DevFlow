@@ -249,7 +249,10 @@ def check_history(wd, env, cached):
     # Both sessions are real Codex recordings with synthetic content in the scratch HOME.
     other = wd / "another folder"
     other.mkdir()
-    capture(other, env, "Isolated sibling marker.", persist=True)
+    note = other / "fixture.txt"
+    note.write_text("Scoped command evidence.")
+    capture(other, env, "Isolated sibling marker.", [note], persist=True)
+    note.unlink()
 
     def read(folder, *extra, code=0):
         reply = subprocess.run(
@@ -271,13 +274,16 @@ def check_history(wd, env, cached):
         assert reply.returncode == code, reply.stderr[-300:]
         return [json.loads(line) for line in reply.stdout.splitlines()]
 
-    [first] = read(wd)
-    [second] = read(other)
-    assert first["cwd"] == str(wd) and second["cwd"] == str(other)
-    assert first["id"] != second["id"] and "preview" not in first
-    turns = read(wd, "--id", first["id"])
-    assert "Describe this project." in str(turns) and "sibling marker" not in str(turns)
-    assert read(wd, "--id", second["id"], code=1) == []
+    for options in ((), ("--local-index",)):
+        [first] = read(wd, *options)
+        [second] = read(other, *options)
+        assert first["cwd"] == str(wd) and second["cwd"] == str(other)
+        assert first["id"] != second["id"] and "preview" not in first
+        turns = read(wd, *options, "--id", first["id"])
+        assert "Describe this project." in str(turns) and "sibling marker" not in str(turns)
+        assert read(wd, *options, "--id", second["id"], code=1) == []
+        evidence = read(other, *options, "--id", second["id"])
+        assert "Scoped command evidence." in str(evidence)
     print(
         "History read matched the selected workspace. Cross-workspace read rejected.",
         flush=True,
@@ -390,8 +396,9 @@ def main():
                     if dependency not in reads:
                         reads.append(dependency)
                 assert path.parent / "instructions.md" in reads
-            if name == "devflow:why":
-                reads.append(cached / "skills/mode/references/codex.md")
+            if name in {"devflow:recall", "devflow:automate-me", "devflow:show-me-your-work", "devflow:no-prose"}:
+                assert "](../mode/references/history.md)" in path.read_text()
+                reads.append(cached / "skills/mode/references/history.md")
             if name == "devflow:help":
                 reads.extend(
                     [
