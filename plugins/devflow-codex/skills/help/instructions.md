@@ -102,7 +102,7 @@ Close calls:
 Not in pstack:
 
 - `/deslop`, `control-cli`, and `control-ui` ship in the `cursor-team-kit` plugin.
-- `/loop` and `/create-skill` are Cursor built-ins.
+- `/loop` is a Cursor built-in. For skill authoring in Codex, use `$skill-creator`.
 - pstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
 
 ## Playbooks and principles
@@ -141,7 +141,7 @@ For a run that drifts, [`references/prompting.md`](references/prompting.md) has 
 
 - [`$devflow:automate-me`](../automate-me/SKILL.md) drafts a personal mode skill from the user's own history, to use alongside `$devflow:mode`.
 - [`$devflow:reflect`](../reflect/SKILL.md) after a session turns its lessons into skill edits the user approves.
-- `$devflow:mode write a skill for <workflow>` runs the [authoring playbook](../mode/playbooks/authoring-a-skill.md). The [eval playbook](../mode/playbooks/eval.md) tests a skill change blind.
+- `$devflow:mode write a skill for <workflow>` runs the [authoring playbook](../mode/playbooks/authoring-a-skill.md). A new standalone project skill lives at `.agents/skills/<name>/SKILL.md` and is invoked as `$<name>`. The [eval playbook](../mode/playbooks/eval.md) tests a skill change blind.
 - Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
 
 [Guide page 9](https://github.com/cursor/plugins/blob/37a77f767cd0a409a746e00bff005f6a9166d218/pstack/docs/guide/09-make-it-yours.md) covers each of these.

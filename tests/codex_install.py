@@ -72,7 +72,7 @@ def installed():
         print("Uninstall confirmed")
 
 
-def discovery(wd, env):
+def discovery(wd, env, *, all_skills=False):
     msgs = [
         {
             "id": 1,
@@ -115,9 +115,10 @@ def discovery(wd, env):
                 if "error" in res:
                     raise RuntimeError(res["error"])
             data = res["result"]["data"][0]
-            return [x for x in data["skills"] if x.get("pluginId") == PLUGIN], data[
-                "errors"
-            ]
+            rows = data["skills"]
+            if not all_skills:
+                rows = [x for x in rows if x.get("pluginId") == PLUGIN]
+            return rows, data["errors"]
         finally:
             p.terminate()
 
@@ -245,6 +246,38 @@ def capture(wd, env, prompt, reads=(), *, persist=False, run_hooks=False):
     )
 
 
+def check_authored_skills(wd, env, cached):
+    project = wd / "skill project"
+    project.mkdir()
+    creator = (cached / "skills/create-verification-skill/SKILL.md").read_text()
+    mode = (cached / "skills/automate-me/SKILL.md").read_text()
+    verify = re.search(r"`([.a-z/-]+verify-<app>/SKILL\.md)`", creator)[1]
+    personal = re.search(r"`([.a-z/-]+<handle>/<handle>-mode/SKILL\.md)`", mode)[1]
+    skills = {
+        "verify-sprig": project / verify.replace("<app>", "sprig"),
+        "mei-mode": project / personal.replace("<handle>", "mei"),
+    }
+    for name, path in skills.items():
+        path.parent.mkdir(parents=True)
+        path.write_text(
+            f"---\nname: {name}\ndescription: Exercise {name} for this project.\n---\n"
+            f"Return the fixture marker for {name}.\n"
+        )
+    policy = skills["mei-mode"].parent / "agents/openai.yaml"
+    policy.parent.mkdir()
+    policy.write_text("policy:\n  allow_implicit_invocation: false\n")
+    rows, errors = discovery(project, env, all_skills=True)
+    assert not errors, errors
+    found = {row["name"]: Path(row["path"]) for row in rows if row["enabled"]}
+    ordinary = capture(project, env, "Describe this project.")
+    assert "- verify-sprig:" in ordinary and "- mei-mode:" not in ordinary
+    for name, path in skills.items():
+        assert found.get(name) == path, name
+        body = capture(project, env, f"${name} Inspect this.")
+        assert path.read_text().strip() in body, name
+    print("Project skill discovery, explicit invocation and mode policy checked", flush=True)
+
+
 def check_history(wd, env, cached):
     # Both sessions are real Codex recordings with synthetic content in the scratch HOME.
     other = wd / "another folder"
@@ -370,6 +403,7 @@ def main():
             return
 
         check_history(wd, env, cached)
+        check_authored_skills(wd, env, cached)
 
         routing = (cached / "hooks/mode-routing.md").read_text().strip()
         mode = cached / "skills/mode/SKILL.md"
