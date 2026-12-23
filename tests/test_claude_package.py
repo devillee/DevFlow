@@ -20,6 +20,7 @@ class ClaudePackage(unittest.TestCase):
         self.assertEqual(ROOT / entry["source"], CLAUDE)
         manifest = json.loads((CLAUDE / ".claude-plugin/plugin.json").read_text())
         self.assertEqual(manifest["name"], entry["name"])
+        self.assertTrue((CLAUDE / ".claude-plugin/icon.png").is_file())
         codex_manifest = json.loads((CODEX / "plugin.json").read_text())
         self.assertEqual(manifest["version"], codex_manifest["version"])
         self.assertEqual(
