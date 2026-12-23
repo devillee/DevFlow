@@ -17,6 +17,8 @@ codex plugin add devflow@devflow-codex
 
 Codex 启动时检查 Git 源。需要立即更新时，运行 `codex plugin marketplace upgrade devflow-codex`，再开启新会话。
 
+运行 `$devflow:setup 开启原生进度` 可开启 Codex 的步骤清单。设置对当前用户的所有项目生效，在新会话中加载。可用 `$devflow:setup 查看原生进度设置` 查询，或用 `$devflow:setup 关闭原生进度` 关闭。单独设置进度不会修改模型配置。
+
 ### Claude Code
 
 从与 Codex 相同的 GitHub 仓库添加 `main` 分支上的市场，再安装 `devflow`。

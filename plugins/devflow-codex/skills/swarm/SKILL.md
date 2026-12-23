@@ -7,7 +7,7 @@ description: "Fan out N parallel workers, drain them, and return one report. Use
 
 ## Start
 
-Open a todolist with one entry per phase before launching anything.
+Before starting Frame, publish the four phases below in order with `update_plan` when available or a checklist in chat. Mark each finished step and indicate the current one.
 
 1. Frame
 2. Fan out

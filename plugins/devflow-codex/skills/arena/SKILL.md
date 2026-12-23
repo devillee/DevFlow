@@ -5,7 +5,7 @@ description: "Spawn N parallel candidates at the same task, pick a base, graft t
 
 # Arena
 
-Open a todolist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
+Before starting Frame, publish the six phases in order (Frame, Fan out, Cross-judge, Pick, Graft, Verify) with `update_plan` when available or a checklist in chat. Mark each finished step and indicate the current one.
 
 ## Phase A: Frame
 
