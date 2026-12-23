@@ -58,7 +58,8 @@ class NativePlugins(unittest.TestCase):
                         self.assertIn(unquote(link.fragment), anchors, (path, href))
 
     def test_playbook_and_principle_indexes(self):
-        playbooks = set()
+        upstream = ROOT / "upstream/pstack/skills/poteto-mode/playbooks"
+        playbooks = {p.stem for p in upstream.glob("*.md")}
         for plugin in (CODEX, CLAUDE):
             with self.subTest(plugin=plugin.name):
                 skills = plugin / "skills"
@@ -66,16 +67,15 @@ class NativePlugins(unittest.TestCase):
                 instructions = (mode / "instructions.md").read_text()
                 index = instructions.split("## Playbooks\n", 1)[1]
                 files = {p.stem for p in (mode / "playbooks").glob("*.md")}
-                self.assertEqual(len(files), 18)
                 if plugin == CODEX:
+                    self.assertEqual(files, playbooks)
                     routes = re.findall(r"\]\(playbooks/([a-z-]+)\.md\)", index)
                 else:
+                    self.assertEqual(len(files), 18)
+                    self.assertEqual(files, playbooks - {"autopilot-full", "autopilot-stack", "babysit", "shipping"})
                     titles = index.strip().split("\n\n")[-1].rstrip(".").split(", ")
                     routes = [title.lower().replace(" ", "-") for title in titles]
                 self.assertCountEqual(routes, files)
-                if playbooks:
-                    self.assertEqual(files, playbooks)
-                playbooks = files
                 self.assertEqual(len(list(skills.glob("principle-*/SKILL.md"))), 24)
 
     def test_gerrit_confirmation_and_verification_gates(self):

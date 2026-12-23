@@ -284,6 +284,20 @@ def check_history(wd, env, cached):
     )
 
 
+def check_entry(wd, env, cached, name):
+    path = cached / "skills" / name.split(":")[1] / "SKILL.md"
+    entry = path.read_text().strip()
+    reads = []
+    instructions = path.parent / "instructions.md"
+    if instructions.is_file():
+        assert "](./instructions.md)" in entry, name
+        reads.append(instructions)
+    body = capture(wd, env, "$" + name + " Inspect this.", reads)
+    assert f"<name>{name}</name>" in body and f"<path>{path}</path>" in body, name
+    assert entry in body, name
+    assert set(re.findall(r"<name>(devflow:[^<]+)</name>", body)) == {name}, name
+
+
 def main():
     with installed() as (wd, env, cached):
         rows, errors = discovery(wd, env)
@@ -331,6 +345,14 @@ def main():
         implicit = {"devflow:setup"} | {f"devflow:{name}" for name in KIT_SKILLS}
         assert listed == implicit and "<name>devflow:" not in control, listed
         print("Implicit setup and cursor-team-kit skills checked", flush=True)
+        if "--entries-only" in sys.argv:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                checks = [pool.submit(check_entry, wd, env, cached, name) for name in sorted(names)]
+                for check in checks:
+                    check.result()
+            print(f"{len(names)} complete skill entries and scripted instruction reads checked")
+            return
+
         check_history(wd, env, cached)
 
         routing = (cached / "hooks/mode-routing.md").read_text().strip()
