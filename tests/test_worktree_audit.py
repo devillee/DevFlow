@@ -9,7 +9,7 @@ from pathlib import Path
 from native_plugins import CLAUDE, CODEX
 
 
-class WorktreeAudit(unittest.TestCase):
+class AuditFixture(unittest.TestCase):
     script = CODEX / "skills/mode/scripts/worktree-audit.sh"
 
     def setUp(self):
@@ -50,9 +50,9 @@ class WorktreeAudit(unittest.TestCase):
             check=True,
         )
 
-    def audit(self, base="release"):
+    def audit(self, base="release", *options):
         result = subprocess.run(
-            [self.script, "-b", base, self.repo],
+            [self.script, *options, "-b", base, self.repo],
             cwd=self.home,
             env=self.env,
             check=True,
@@ -67,6 +67,8 @@ class WorktreeAudit(unittest.TestCase):
         self.assertNotIn("PR", row)
         return row
 
+
+class WorktreeAudit(AuditFixture):
     def test_clean_alone_is_not_clearance(self):
         row = self.audit()
         self.assertEqual((row["MERGED"], row["BUCKET"]), ("YES", "verify-usage"))
@@ -92,3 +94,11 @@ class WorktreeAudit(unittest.TestCase):
 
 class ClaudeWorktreeAudit(WorktreeAudit):
     script = CLAUDE / "skills/mode/scripts/worktree-audit.sh"
+
+
+class CodexOfflineAudit(AuditFixture):
+    def test_offline_skips_configured_forge(self):
+        self.git("remote", "add", "origin", "https://example.invalid/demo/repo.git")
+        self.git("update-ref", "refs/remotes/origin/release", "HEAD")
+        row = self.audit("origin/release", "--offline")
+        self.assertEqual((row["MERGED"], row["BUCKET"]), ("unknown", "review"))

@@ -31,7 +31,7 @@ If cost is the worry, say where the tokens go and how to spend fewer. pstack spe
 
 pstack is built for Cursor, and it also installs in Claude Code with `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. There, each command takes a `pstack:` prefix, such as `/pstack:poteto-mode`. The [Claude Code adapter](https://github.com/cursor/plugins/blob/37a77f767cd0a409a746e00bff005f6a9166d218/pstack/docs/harness/claude-code.md) maps the Cursor names, and a step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.
 
-Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `/poteto-mode`, `/how`, and `/teach`, spawn Cursor subagents, some with per-role models, and Custom Modes and `/loop` are Cursor features, so those parts may not work there.
+Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `/poteto-mode`, `/how`, and `/teach`, spawn Cursor subagents, some with per-role models, and Custom Modes are Cursor features, so those parts may not work there.
 
 ## Start a task with `$devflow:mode`
 
@@ -102,14 +102,14 @@ Close calls:
 Not in pstack:
 
 - DevFlow bundles [`$devflow:deslop`](../deslop/SKILL.md), [`$devflow:control-cli`](../control-cli/SKILL.md), and [`$devflow:control-ui`](../control-ui/SKILL.md).
-- `/loop` is a Cursor built-in. For skill authoring in Codex, use `$skill-creator`.
+- For skill authoring in Codex, use `$skill-creator`.
 - pstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
 
 ## Playbooks and principles
 
 Playbooks are step lists inside `$devflow:mode`, not skills, so they have no slash command. Inside `$devflow:mode`, describing the task picks one, and these phrases name one directly:
 
-- "babysit this pr" or "check on pr 123" runs [Babysit](../mode/playbooks/babysit.md). It drives the PR to merge-ready and stops there. It doesn't merge unless the user asks to merge, land, or ship.
+- "babysit this pr" or "check on pr 123" runs [Babysit](../mode/playbooks/babysit.md). Check mode reports once. Drive mode stops at merge-ready. Babysitting never authorizes a merge.
 - "land the stack" runs [Shipping](../mode/playbooks/shipping.md).
 - "take over this branch" runs [Session pickup](../mode/playbooks/session-pickup.md).
 - "pause safely" runs [Pause safely](../mode/playbooks/pause-safely.md).
@@ -132,7 +132,7 @@ Principles are one-rule skills that `$devflow:mode` reads and cites in its repli
 | Runs cost more than expected | See the cost paragraph under Get set up. |
 | A skill didn't load on its own | Only `$devflow:setup` loads from the user's words. The others load when the user types them or when `$devflow:mode` runs them, and it doesn't run every skill. |
 | Parallel agents overwrote each other | Follow [parallel work in Codex](../mode/references/isolation.md). Give each writer an independent checkout or output path. Local subagents can share a workspace. |
-| An overnight run moved but finished nothing | `/loop` needs a check that can pass or fail, not a duration. See [guide page 7](https://github.com/cursor/plugins/blob/37a77f767cd0a409a746e00bff005f6a9166d218/pstack/docs/guide/07-overnight.md). |
+| An overnight run moved but finished nothing | Define a checkable exit condition and verify the [Codex monitoring](../mode/references/monitoring.md) mechanism. An active turn alone does not schedule future checks. See [guide page 7](https://github.com/cursor/plugins/blob/37a77f767cd0a409a746e00bff005f6a9166d218/pstack/docs/guide/07-overnight.md). |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
 
 For a run that drifts, [`references/prompting.md`](references/prompting.md) has one-line steers. [Guide page 10](https://github.com/cursor/plugins/blob/37a77f767cd0a409a746e00bff005f6a9166d218/pstack/docs/guide/10-recipes-and-pitfalls.md) has more pitfalls and the recipes worth copying.

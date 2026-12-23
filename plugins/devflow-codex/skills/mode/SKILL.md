@@ -21,7 +21,7 @@ The remaining triggers live only here:
 - Before commit → [deslop](../deslop/SKILL.md). Before review → [no-comments](../no-comments/SKILL.md).
 - Shipping UI / IDE / CLI → [control-ui](../control-ui/SKILL.md) or [control-cli](../control-cli/SKILL.md).
 - A number you measured → [benchmark-checklist](../benchmark-checklist/SKILL.md).
-- PR status → the [Babysit](playbooks/babysit.md) playbook, not Cursor's built-in babysit skill. Landing a green stack → the [Shipping](playbooks/shipping.md) playbook.
+- PR status → the [Babysit](playbooks/babysit.md) playbook. Landing a green stack → the [Shipping](playbooks/shipping.md) playbook.
 - Bot review comments → judge each on its merits.
 - Long or unattended work → [show-me-your-work](../show-me-your-work/SKILL.md).
 

@@ -43,7 +43,9 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Autonomy
 
-**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
+**Just do it.** Proceed with reversible work in scope. Use external tools and publish only within the user's authorization.
+
+**Delivery.** Default to a local handoff per [Opening a PR](playbooks/opening-a-pr.md). Every Gerrit push requires the user's explicit confirmation of the exact preview, including during autonomous runs.
 
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
 

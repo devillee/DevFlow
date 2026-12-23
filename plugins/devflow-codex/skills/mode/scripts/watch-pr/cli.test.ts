@@ -71,6 +71,7 @@ describe("parseArgs", () => {
       ],
       silentIo
     );
+    if (!parsed) throw new Error("Expected queue options");
     expect(parsed.mode).toBe("queued-stack");
     expect(parsed.stackPrs.map(Number)).toEqual([10, 11, 12]);
     expect(parsed.polling).toEqual({
