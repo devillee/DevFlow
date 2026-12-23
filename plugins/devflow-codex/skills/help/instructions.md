@@ -21,7 +21,13 @@ When the model rule is missing and it matters, ask whether the user wants to pic
 
 ## Get set up
 
-1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar.
+1. Add the DevFlow marketplace and install the Codex plugin.
+
+   ```sh
+   codex plugin marketplace add https://github.com/devillee/DevFlow.git --ref main
+   codex plugin add devflow@devflow-codex
+   ```
+
 2. Run [`$devflow:setup`](../setup/SKILL.md). It asks for a reasoning budget, maps a model to each role, and saves the mapping for the next delegation. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
 3. Start a real task with `$devflow:mode`, a goal, and a check that can pass or fail.
 
@@ -110,6 +116,7 @@ Not in pstack:
 Playbooks are step lists inside `$devflow:mode`, not skills, so they have no slash command. Inside `$devflow:mode`, describing the task picks one, and these phrases name one directly:
 
 - "babysit this pr" or "check on pr 123" runs [Babysit](../mode/playbooks/babysit.md). Check mode reports once. Drive mode stops at merge-ready. Babysitting never authorizes a merge.
+- "prepare a local handoff" or "send this for Gerrit review" runs [Opening a PR](../mode/playbooks/opening-a-pr.md). Each Gerrit push requires explicit confirmation of the exact preview.
 - "land the stack" runs [Shipping](../mode/playbooks/shipping.md).
 - "take over this branch" runs [Session pickup](../mode/playbooks/session-pickup.md).
 - "pause safely" runs [Pause safely](../mode/playbooks/pause-safely.md).

@@ -314,26 +314,32 @@ class CodexPackage(unittest.TestCase):
 
     def test_codex_workflow_resources(self):
         mode = SKILLS / "mode"
-        adapter = (mode / "references/codex.md").read_text()
-        self.assertIn("](../playbooks/opening-a-pr.md)", adapter)
-        self.assertIn("skills/mode/scripts/history.py", adapter)
+        mode_entry = (mode / "SKILL.md").read_text()
+        mode_instructions = (mode / "instructions.md").read_text()
+        self.assertIn("](playbooks/opening-a-pr.md)", mode_instructions)
+        history = (mode / "references/history.md").read_text()
+        self.assertIn("](../scripts/history.py)", history)
+        self.assertIn("](../mode/references/history.md)", (SKILLS / "recall/SKILL.md").read_text())
+        self.assertIn(
+            "](../references/history.md)", (mode / "playbooks/session-pickup.md").read_text()
+        )
         self.assertIn("$CODEX_HOME/devflow-models.md", (SKILLS / "setup/instructions.md").read_text())
-        self.assertIn("mandatory cross-vendor audit", adapter)
+        audit = (SKILLS / "show-me-your-work/SKILL.md").read_text()
+        self.assertIn("Only after a verified independent review", audit)
+        self.assertIn("mark the audit unmet", audit)
         for name in KIT_SKILLS:
-            self.assertIn(f"[{name}](../../{name}/SKILL.md)", adapter)
-        for name in ("mode", "why", "interrogate", "blast-radius", "recall", "ketchup"):
-            self.assertIn("](../mode/references/codex.md)", (SKILLS / name / "SKILL.md").read_text())
+            self.assertIn(f"[{name}](../{name}/SKILL.md)", mode_entry)
         help_text = (SKILLS / "help/instructions.md").read_text()
         for resource in (
             "references/recipes.md",
             "references/prompting.md",
             "../mode/playbooks/opening-a-pr.md",
             "../mode/playbooks/autonomous-run.md",
-            "../mode/instructions.md#principles",
+            "../mode/instructions.md",
         ):
             self.assertIn(f"]({resource})", help_text)
         self.assertIn("codex plugin add devflow@devflow-codex", help_text)
-        self.assertIn("Every Gerrit push requires explicit user confirmation", help_text)
+        self.assertIn("Each Gerrit push requires explicit confirmation of the exact preview", help_text)
 
     def test_codex_command_references(self):
         for path in CODEX.rglob("*.md"):
