@@ -1,6 +1,6 @@
 ## Find out what they need
 
-Infer the need from the message and the conversation. A named situation, such as "which skill reviews a PR?", goes straight to its section. If the need is still unclear, ask one multiple-choice question with these options, then answer only the section they pick:
+Infer the need from the message and the conversation. A named situation, such as "which skill reviews a PR?", goes straight to its section. If the need is still unclear, follow [Codex user input](../mode/references/user-input.md). Ask one question with these five choices, grouped with the model question below when applicable. Stop until the user replies, then answer only the selected section:
 
 - Get set up
 - Start a task with `$devflow:mode`

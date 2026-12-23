@@ -13,7 +13,7 @@ Mine history inline (step 1), use `$skill-creator` for authoring and [unslop](..
 
 ### 0. Check for an existing skill
 
-Look recursively for `<handle>-mode/SKILL.md` under the project's `.agents/skills/` and the user's `~/.agents/skills/`, including personal category directories. Include existing Codex skills under project `.codex/skills/` and `$CODEX_HOME/skills/` (default `~/.codex/skills/`). If one exists, confirm intent with `AskQuestion` (unless they already said "update my skill" or similar):
+Look recursively for `<handle>-mode/SKILL.md` under the project's `.agents/skills/` and the user's `~/.agents/skills/`, including personal category directories. Include existing Codex skills under project `.codex/skills/` and `$CODEX_HOME/skills/` (default `~/.codex/skills/`). If one exists and the user has not already chosen, follow [Codex user input](../mode/references/user-input.md). Ask which path to take and wait for the answer before mining history:
 
 - Update the existing skill (default for repeat runs)
 - Start fresh (rare, ask why before doing it)
@@ -40,9 +40,9 @@ Cross-check across slices before elevating a signal. Patterns seen in 2+ slices 
 
 ### 2. Ask the user directly
 
-Mining misses intent that hasn't come up yet. Use the `AskQuestion` tool (structured multi-choice) rather than asking the user to type from scratch.
+Mining misses intent that hasn't come up yet. Follow [Codex user input](../mode/references/user-input.md). Ask one round per turn and wait for the user's answers before the next round.
 
-Shape: one or two questions with 4-6 options each, `allow_multiple: true` for category questions. Start broad ("Which areas matter most?"), then follow up on selected areas with specific options. After the structured rounds, one free-form chat question catches anything the options missed.
+Ask one or two questions with 4-6 options each. Start broad ("Which areas matter most?"). Allow multiple categories, using a numbered list in chat when the picker is single-select. Follow up only on selected areas. After those answers, ask one free-form question about anything the options missed.
 
 Don't dump 20 questions.
 

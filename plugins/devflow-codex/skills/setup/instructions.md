@@ -12,7 +12,7 @@ Preserve existing role labels, model IDs, aliases, slot counts and order. Start 
 
 ### 3. Budget, map, and confirm
 
-**(a) Ask for a budget.** Offer the following labels and identify the current choice. With no file, large matches the defaults.
+**(a) Ask for a budget.** Follow [Codex user input](../mode/references/user-input.md). Offer these exact labels and identify the current budget (default large). During full setup, ask about native progress in the same round. Wait for the budget choice before proposing the mapping. Leave the optional skill offers for steps 7 and 8.
 
 - `large — xhigh reasoning`
 - `medium — high reasoning`
@@ -20,7 +20,7 @@ Preserve existing role labels, model IDs, aliases, slot counts and order. Start 
 
 **(b) Apply it.** For a new mapping or a budget change, compute each concrete entry's effort from its role and slot in the shared table. Never shift an already shifted value. On a rerun with the same budget, keep saved choices including custom efforts. Leave `auto` and `inherit-parent` unchanged.
 
-**(c) Show the roles and confirm.** Show all nine roles with each ID and effort or alias. Explain which choices are unavailable, which lines would be dropped, and any missing vendor diversity. Runner and reviewer lists determine fan-out. The judge pool supplies at most one eligible cross-vendor judge. Offer edits from the detected choices or aliases. Obtain confirmation of the proposed mapping before writing.
+**(c) Show the roles and confirm.** Show all nine roles with each ID and effort or alias. Explain which choices are unavailable, which lines would be dropped, and any missing vendor diversity. Runner and reviewer lists determine fan-out. The judge pool supplies at most one eligible cross-vendor judge. Offer edits from the detected choices or aliases. Use the same question method to offer acceptance or changes. A budget choice alone does not confirm the mapping. Wait for explicit approval before writing.
 
 ### 4. Validate
 
