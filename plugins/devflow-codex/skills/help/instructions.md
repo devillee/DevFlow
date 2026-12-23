@@ -64,7 +64,7 @@ The default answer is `$devflow:mode`, which runs most of the others when its st
 | Know what a small diff could break outside itself | [`$devflow:blast-radius`](../blast-radius/SKILL.md) |
 | Settle types and module shape before code that crosses a function boundary | [`$devflow:architect`](../architect/SKILL.md) |
 | Get several attempts at one brief, merged into the best one | [`$devflow:arena`](../arena/SKILL.md) |
-| Run parallel checks over slices, or race workers, as cloud agents | [`$devflow:swarm`](../swarm/SKILL.md) |
+| Run parallel checks over slices or race workers locally or on an available cloud runner | [`$devflow:swarm`](../swarm/SKILL.md) |
 | Have different models review a diff and try to break it | [`$devflow:interrogate`](../interrogate/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`$devflow:tdd`](../tdd/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`$devflow:typescript-best-practices`](../typescript-best-practices/SKILL.md) |
@@ -131,7 +131,7 @@ Principles are one-rule skills that `$devflow:mode` reads and cites in its repli
 | A new model choice had no effect | Check the saved role, model availability and any inheritance alias. Existing workers retain their model. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
 | A skill didn't load on its own | Only `$devflow:setup` loads from the user's words. The others load when the user types them or when `$devflow:mode` runs them, and it doesn't run every skill. |
-| Parallel agents overwrote each other | Give each agent its own worktree, or run them as cloud agents, which each get their own machine. |
+| Parallel agents overwrote each other | Follow [parallel work in Codex](../mode/references/isolation.md). Give each writer an independent checkout or output path. Local subagents can share a workspace. |
 | An overnight run moved but finished nothing | `/loop` needs a check that can pass or fail, not a duration. See [guide page 7](https://github.com/cursor/plugins/blob/37a77f767cd0a409a746e00bff005f6a9166d218/pstack/docs/guide/07-overnight.md). |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
 

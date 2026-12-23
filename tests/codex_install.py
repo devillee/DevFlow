@@ -294,6 +294,8 @@ def check_entry(wd, env, cached, name):
         reads.append(instructions)
     if name in {"devflow:setup", "devflow:mode", "devflow:arena", "devflow:swarm", "devflow:interrogate"}:
         reads.append(cached / "skills/mode/references/models.md")
+    if name in {"devflow:swarm", "devflow:arena", "devflow:maintain-verification-skill"}:
+        reads.append(cached / "skills/mode/references/isolation.md")
     if name == "devflow:mode":
         reads.extend([path.parent / "worker.md", cached / "agents/playbook-worker.md"])
     if name == "devflow:no-comments":

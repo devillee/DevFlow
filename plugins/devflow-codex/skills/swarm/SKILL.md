@@ -23,9 +23,9 @@ Before starting Frame, publish the four phases below in order with `update_plan`
 
 ## Phase B: Fan out
 
-Use `spawn_agent` once per worker. Launch all N before waiting and track each assignment by agent ID. Use the step 3 model, left unset for `auto` or `inherit-parent`. Run workers in the cloud by default and locally only when they need access to the user's computer.
+Follow [parallel work in Codex](../mode/references/isolation.md) for inputs, outputs and scheduling. Use `spawn_agent` once per local worker. Launch all N within available capacity, in batches when needed, and track each assignment by agent ID. Use the step 3 model, left unset for `auto` or `inherit-parent`. Prefer cloud workers when available and authorized. Use local workers for local inputs or when cloud execution is unavailable and the task permits local execution. If cloud execution is required but unavailable, report `BLOCKED` without substituting local workers.
 
-When a worker must start from a non-default pushed branch, specify that branch as the cloud starting point.
+When a worker must start from a non-default pushed branch, resolve its pushed head and verify the worker starts at that SHA.
 
 Every brief stands alone. Include the goal, scope, exact slice or race arm, how to verify, and what to report. Reports use `PASS`, `ISSUES`, or `BLOCKED` with evidence. A worker that can prove a defect reports `ISSUES` and lists every issue it can prove, not only the first.
 

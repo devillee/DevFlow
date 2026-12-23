@@ -18,7 +18,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 ## Phase B: Fan out
 
-Call `spawn_agent` once per candidate. Launch all N before waiting for their final reports. Give each candidate the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected.
+Follow [parallel work in Codex](../mode/references/isolation.md) to prepare independent inputs and outputs. Call `spawn_agent` once per candidate, launching all N in parallel within capacity. Collect all batches before Phase C. Give each candidate the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected.
 
 If a candidate produces no output, proceed with N-1 and note the dropout.
 
