@@ -210,7 +210,7 @@ class CodexPackage(unittest.TestCase):
         self.assertEqual(ROOT / item["source"]["path"], CODEX)
         self.assertEqual(
             set(p.name for p in CODEX.iterdir()),
-            {"LICENSE", "plugin.json", "skills", "assets", "hooks"},
+            {"LICENSE", "plugin.json", "skills", "assets", "hooks", "agents"},
         )
         manifest = json.loads((CODEX / "plugin.json").read_text())
         self.assertEqual(
@@ -258,6 +258,46 @@ class CodexPackage(unittest.TestCase):
                 implicit = settings.get("policy", {}).get("allow_implicit_invocation", True)
                 self.assertIs(implicit, name == "setup" or name in KIT_SKILLS)
 
+    def test_codex_delegation_resources(self):
+        roles = {
+            "playbook-worker": SKILLS / "mode/instructions.md",
+            "comment-sicko": SKILLS / "no-comments/SKILL.md",
+        }
+        for role, caller in roles.items():
+            with self.subTest(role=role):
+                path = CODEX / "agents" / f"{role}.md"
+                self.assertTrue(path.is_file())
+                self.assertIn(f"](../../agents/{role}.md)", caller.read_text())
+                for ref in re.findall(r"\]\(([^)]+)\)", path.read_text()):
+                    self.assertTrue((path.parent / ref).is_file(), ref)
+
+        upstream = ROOT / "upstream/pstack/agents/comment-sicko.md"
+        rules = upstream.read_text().split("---\n", 2)[2].lstrip()
+        rules = rules.replace("`/why` from the **why** skill", "[`$devflow:why`](../skills/why/SKILL.md)")
+        self.assertEqual((CODEX / "agents/comment-sicko.md").read_text(), rules)
+
+    def test_codex_section_links(self):
+        sections = re.compile(r"(?i:\bthe) ([A-Z][\w :-]+?) section of \[[^\]]+\]\(([^)]+)\)")
+        for path in CODEX.rglob("*.md"):
+            body = path.read_text()
+            for href in re.findall(r"\]\(([^)\s]+)\)", body):
+                link = urlsplit(href)
+                if not link.scheme and not link.netloc:
+                    self.assertFalse(link.fragment, (path, href))
+                    target = (path.parent / unquote(link.path)).resolve()
+                    self.assertTrue(target.is_relative_to(CODEX) and target.exists(), (path, href))
+            for heading, href in sections.findall(body):
+                target = path.parent / href
+                self.assertIn(f"## {heading}", target.read_text().splitlines(), (path, href))
+
+    def test_codex_delegation_syntax(self):
+        for path in SKILLS.rglob("*.md"):
+            self.assertNotRegex(
+                path.read_text(),
+                r"subagent_type|run_in_background|`generalPurpose`|`Task`|Task tool|Task subagent",
+                path,
+            )
+
     def test_codex_workflow_resources(self):
         mode = SKILLS / "mode"
         adapter = (mode / "references/codex.md").read_text()
@@ -265,9 +305,6 @@ class CodexPackage(unittest.TestCase):
         self.assertIn("skills/mode/scripts/history.py", adapter)
         self.assertIn("$CODEX_HOME/devflow-models.md", (SKILLS / "setup/instructions.md").read_text())
         self.assertIn("mandatory cross-vendor audit", adapter)
-        for role in ("comment-sicko", "poteto-agent"):
-            self.assertTrue((mode / "references/roles" / f"{role}.md").is_file())
-            self.assertIn(f"skills/mode/references/roles/{role}.md", adapter)
         for name in KIT_SKILLS:
             self.assertIn(f"[{name}](../../{name}/SKILL.md)", adapter)
         for name in ("mode", "why", "interrogate", "blast-radius", "recall", "ketchup"):

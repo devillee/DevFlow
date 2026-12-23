@@ -43,7 +43,7 @@ Whether `$devflow:mode` stays on depends on how the user starts it:
 - Option+Enter on Mac or Alt+Enter on Windows, or Use as Mode from the skill entry, makes it a Custom Mode. It stays in context every turn until the user exits the mode, and it stays out of casual turns.
 - Cursor's docs list Custom Modes in the Agents Window and the CLI. Elsewhere, start each new task with `$devflow:mode`.
 
-Link [Cursor's skills docs](https://cursor.com/docs/skills) when this comes up. Mid-chat, "new task" makes the mode match a fresh playbook. `$devflow:mode` already uses `poteto-agent` for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it with `subagent_type: "poteto-agent"`.
+Link [Cursor's skills docs](https://cursor.com/docs/skills) when this comes up. Mid-chat, "new task" makes the mode match a fresh playbook. `$devflow:mode` uses Codex subagents for direct playbook assignments. For the same behavior, follow the Subagents section of [mode instructions](../mode/instructions.md) and pass the installed [playbook worker](../../agents/playbook-worker.md) file by absolute path. No named agent registration is required.
 
 ## Pick a skill
 
@@ -116,7 +116,7 @@ Playbooks are step lists inside `$devflow:mode`, not skills, so they have no sla
 - "full autopilot on this queue" runs [Autopilot-full](../mode/playbooks/autopilot-full.md). "autopilot, don't merge" runs [Autopilot-stack](../mode/playbooks/autopilot-stack.md).
 - "run the eval playbook" runs [Eval](../mode/playbooks/eval.md).
 
-Without `$devflow:mode`, a phrase such as "babysit this pr" can start Cursor's own skill for the same job instead. The Playbooks section of [`$devflow:mode`](../mode/SKILL.md) lists every playbook. [Guide page 6](https://github.com/cursor/plugins/blob/37a77f767cd0a409a746e00bff005f6a9166d218/pstack/docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.
+Without `$devflow:mode`, a phrase such as "babysit this pr" can start Cursor's own skill for the same job instead. The Playbooks section of [mode instructions](../mode/instructions.md) lists every playbook. [Guide page 6](https://github.com/cursor/plugins/blob/37a77f767cd0a409a746e00bff005f6a9166d218/pstack/docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.
 
 pstack has no planning skill. Cursor's Plan Mode works alongside it. For work that spans phases or stacked PRs, asking `$devflow:mode` for a plan runs the [Multi-phase plan playbook](../mode/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the [Prototype playbook](../mode/playbooks/prototype.md) or [architect](../architect/SKILL.md) settles it in code first.
 

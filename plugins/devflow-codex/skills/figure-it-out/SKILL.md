@@ -9,7 +9,7 @@ When the task matches no playbook, design one. The deliverable before any code i
 
 ## Start
 
-Before reading the principles, call `update_plan` to create the checklist. Use a checklist in chat only if the tool is unavailable. The first item is to read the Principles section of the [mode](../mode/SKILL.md) skill, followed by phases A through E. Mark each finished step and indicate the current one.
+Before reading the principles, call `update_plan` to create the checklist. Use a checklist in chat only if the tool is unavailable. The first item is to read the Principles section of [mode instructions](../mode/instructions.md), followed by phases A through E. Mark each finished step and indicate the current one.
 
 ## Phase A: Frame
 
@@ -27,7 +27,7 @@ Decompose into atomic, independently-landable units. Sequence riskiest-unknown-f
 
 - Build the verification harness before the work, with the baseline captured from the pre-change state, so the check reads as "old value vs new value".
 - For one-way-door design decisions, run the [architect](../architect/SKILL.md) skill (it runs [arena](../arena/SKILL.md)). Skip it for mechanical work whose shape is already concrete. A second arena over a settled design is over-engineering (the [laziness-protocol](../principle-laziness-protocol/SKILL.md) principle skill).
-- Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the [separate-before-serializing-shared-state](../principle-separate-before-serializing-shared-state/SKILL.md) principle skill). Don't over-fan. Pick each subagent's reasoning level for the job, per the Subagents section of the [mode](../mode/SKILL.md) skill.
+- Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the [separate-before-serializing-shared-state](../principle-separate-before-serializing-shared-state/SKILL.md) principle skill). Don't over-fan. Pick each subagent's reasoning level for the job, per the Subagents section of [mode instructions](../mode/instructions.md).
 - Write the designed phase list down. That list is what the human reviews.
 
 At the end of Phase B, update the same plan (call `update_plan` again when available) with each concrete design step inserted as a pending item between the Phase C and Phase D entries, even when pausing before execution. Then execute the design. Run each step under the Phase C loop discipline, and weave the Phase D log through them, a row as each step lands, rather than saving the whole trail for the end.

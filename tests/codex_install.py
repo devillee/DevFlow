@@ -292,6 +292,10 @@ def check_entry(wd, env, cached, name):
     if instructions.is_file():
         assert "](./instructions.md)" in entry, name
         reads.append(instructions)
+    if name == "devflow:mode":
+        reads.extend([path.parent / "worker.md", cached / "agents/playbook-worker.md"])
+    if name == "devflow:no-comments":
+        reads.append(cached / "agents/comment-sicko.md")
     body = capture(wd, env, "$" + name + " Inspect this.", reads)
     assert f"<name>{name}</name>" in body and f"<path>{path}</path>" in body, name
     assert entry in body, name
@@ -398,8 +402,8 @@ def main():
                         cached / "skills/architect/SKILL.md",
                         cached / "skills/no-comments/SKILL.md",
                         path.parent / "worker.md",
-                        path.parent / "references/roles/poteto-agent.md",
-                        path.parent / "references/roles/comment-sicko.md",
+                        cached / "agents/playbook-worker.md",
+                        cached / "agents/comment-sicko.md",
                         *(cached / "skills" / tool / "SKILL.md" for tool in KIT_SKILLS),
                     ]
                 )
