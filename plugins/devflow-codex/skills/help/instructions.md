@@ -10,7 +10,7 @@ Infer the need from the message and the conversation. A named situation, such as
 
 Check the state that changes the answer, and mention it only when it does:
 
-- No `~/.cursor/rules/pstack-models.mdc` means `$devflow:setup` hasn't run for this user, so every role uses its default model.
+- Check `$CODEX_HOME/devflow-models.md` (default `~/.codex/devflow-models.md`) for saved roles. Missing roles use the [Codex role defaults](../mode/references/models.md).
 - No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `$devflow:create-verification-skill` when the question is about proving a change works.
 - No formal verification skill in the project means no property is checked past what tests reach. Mention `$devflow:create-formal-verification-skill` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention `$devflow:maintain-formal-verification-skill` if the question touches that code.
 
@@ -22,7 +22,7 @@ When the model rule is missing and it matters, ask whether the user wants to pic
 ## Get set up
 
 1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar.
-2. Run [`$devflow:setup`](../setup/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes a rule. The rule applies to new chats. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
+2. Run [`$devflow:setup`](../setup/SKILL.md). It asks for a reasoning budget, maps a model to each role, and saves the mapping for the next delegation. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
 3. Start a real task with `$devflow:mode`, a goal, and a check that can pass or fail.
 
 Installing changes nothing until the user invokes a skill. Only `$devflow:setup` loads from the user's words. The [README](https://github.com/cursor/plugins/blob/37a77f767cd0a409a746e00bff005f6a9166d218/pstack/README.md) and [guide page 1](https://github.com/cursor/plugins/blob/37a77f767cd0a409a746e00bff005f6a9166d218/pstack/docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
@@ -128,7 +128,7 @@ Principles are one-rule skills that `$devflow:mode` reads and cites in its repli
 |---|---|
 | The mode stopped applying after a few turns | It was started with Enter. Start it as a Custom Mode, or start each task with `$devflow:mode`. |
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
-| A new model choice had no effect | The rule from `$devflow:setup` applies to new chats. Start one. |
+| A new model choice had no effect | Check the saved role, model availability and any inheritance alias. Existing workers retain their model. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
 | A skill didn't load on its own | Only `$devflow:setup` loads from the user's words. The others load when the user types them or when `$devflow:mode` runs them, and it doesn't run every skill. |
 | Parallel agents overwrote each other | Give each agent its own worktree, or run them as cloud agents, which each get their own machine. |

@@ -292,6 +292,8 @@ def check_entry(wd, env, cached, name):
     if instructions.is_file():
         assert "](./instructions.md)" in entry, name
         reads.append(instructions)
+    if name in {"devflow:setup", "devflow:mode", "devflow:arena", "devflow:swarm", "devflow:interrogate"}:
+        reads.append(cached / "skills/mode/references/models.md")
     if name == "devflow:mode":
         reads.extend([path.parent / "worker.md", cached / "agents/playbook-worker.md"])
     if name == "devflow:no-comments":

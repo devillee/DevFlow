@@ -250,7 +250,17 @@ class CodexPackage(unittest.TestCase):
                 self.assertLessEqual(len("devflow:" + name), 64)
                 if name in LONG_SKILLS:
                     self.assertIn("](./instructions.md)", body)
-                    self.assertGreater(len((path.parent / "instructions.md").read_bytes()), 8000)
+                    instructions = (path.parent / "instructions.md").read_text()
+                    if name == "setup":
+                        # Progress-only requests skip the separate model workflow.
+                        upstream = ROOT / "upstream/pstack/skills/setup-pstack/SKILL.md"
+                        headings = r"^### [1-8]\. .+$"
+                        self.assertEqual(
+                            re.findall(headings, instructions, re.M),
+                            re.findall(headings, upstream.read_text(), re.M),
+                        )
+                    else:
+                        self.assertGreater(len(instructions.encode()), 8000)
                 settings = yaml.safe_load(metadata[name].read_text())
                 interface = settings["interface"]
                 self.assertTrue(interface["display_name"].startswith("Devflow:"))

@@ -57,15 +57,7 @@ The chat that receives `$devflow:mode` owns the playbook and progress checklist.
 
 **Delegation.** Use Codex's native `spawn_agent` with the task name and brief. Pass file paths instead of inlining context. Start independent assignments before waiting. Track each returned agent ID and collect its final report before relying on the result. A wait notification alone does not establish completion.
 
-**Model per role.** Specify the role model for each delegation, including Project workers. [setup](../setup/SKILL.md) writes `~/.cursor/rules/pstack-models.mdc`, whose per-role lines override the defaults below and the role models in the routed skills ([arena](../arena/SKILL.md), [swarm](../swarm/SKILL.md), [interrogate](../interrogate/SKILL.md)). A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit the model override. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`. If the rule has no `# defaults: 3` line, an older setup wrote it. Keep honoring its lines, and tell the user once per session to rerun `$devflow:setup`.
-
-- Code, prose, and judgment: `claude-opus-5-5-xhigh-fast`.
-- Trivial mechanical edits: `claude-opus-5-5-high-fast`.
-- Diverse review and design panels: one runner each on `claude-fable-5-2-high`, `claude-opus-5-5-high-fast`, and `gemini-4-neon-xhigh`.
-
-**Fable 5.2 is an exception.** It runs outside a panel only when the user named it for this task or two Opus 5.5 xhigh runs of the same brief failed its check. Say which. Difficulty alone never qualifies.
-
-**Match the model to the job.** Start from the role's line or default, keep its family, and set the level the job needs. The [setup](../setup/SKILL.md) budget sets each role's starting level. Panel seats keep their listed level. Raise any other role one step, up to xhigh, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above xhigh. Opus 5.5 always runs its `-fast` slug. Verification always runs on the `swarm workers` model, `claude-opus-5-5-high-fast` by default. A Gemini seat runs at `gemini-4-neon-xhigh` unless its line names another level. If Codex rejects a slug, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid slug of the same family, then omit `model`. Say so.
+**Model per role.** Before delegation, read [Codex role models](references/models.md) and resolve the assigned role from `$CODEX_HOME/devflow-models.md` (default `~/.codex/devflow-models.md`). Use the playbook's implementation role for code, `judgment and prose` for writing and judgment, and `swarm workers` for delegated verification and trivial edits. Routed workflows keep their own roles. Pass model ID and reasoning effort separately. For `auto` or `inherit-parent`, omit both overrides.
 
 You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
 
