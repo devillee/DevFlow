@@ -4,8 +4,6 @@ description: "Use for 'why does X work this way', 'why we picked Y', design rati
 disable-model-invocation: true
 ---
 
-Read [the Claude Code adapter](../mode/references/claude.md) once per context. Resolve paths from the installed skill directory `${CLAUDE_SKILL_DIR}`.
-
 # Why
 
 Answer from the record, not the code: read the commits and PR discussions that introduced the target and each later change, and other sources if the trail is thin. Cite what the authors wrote, mark your own inferences as inferences, and say what the record does not answer.

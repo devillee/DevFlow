@@ -1,6 +1,6 @@
 # DevFlow
 
-DevFlow 是基于 pstack 的工程工作流插件，分别为 Codex 和 Claude Code 提供原生插件。用 `mode` 按任务选择调查、设计、实现、验证或交付流程，并用可检查的证据交付结果。各版本的 Playbook 以插件内的清单为准。[Codex Playbook](plugins/devflow-codex/skills/mode/instructions.md#playbooks) · [Claude Code Playbook](plugins/devflow-claude/skills/mode/instructions.md#playbooks)
+DevFlow 是基于 pstack 的工程工作流插件，分别为 Codex 和 Claude Code 提供原生插件。用 `mode` 按任务选择调查、设计、实现、验证或交付流程，并用可检查的证据交付结果。各版本的 Playbook 以插件内的清单为准。[Codex Playbook](plugins/devflow-codex/skills/mode/instructions.md#playbooks) · [Claude Code Playbook](plugins/devflow-claude/skills/mode/SKILL.md#playbooks)
 
 ## 安装与更新
 
@@ -36,19 +36,19 @@ claude plugin install devflow@devflow-claude
 |---|---|---|
 | `$devflow:mode` | `/devflow:mode` | 描述目标、约束和可验证的结果，启动相应工作流。 |
 | `$devflow:help` | `/devflow:help` | 查找合适的技能、Playbook 和示例。 |
-| `$devflow:setup` | `/devflow:setup` | 配置角色模型、推理预算和外部评审。Codex 还可设置原生进度，Claude Code 还可设置自动 mode。 |
+| `$devflow:setup` | `/devflow:setup` | 配置角色模型和推理预算。Codex 还可设置原生进度和外部评审。 |
 | `$devflow:architect`、`$devflow:interrogate`、`$devflow:tdd` | `/devflow:architect`、`/devflow:interrogate`、`/devflow:tdd` | 直接调用单项技能。 |
 
-插件的 `SessionStart` 钩子默认加载自动路由提示。Codex 可从 **Review hooks** 或 CLI 的 `/hooks` 信任钩子。钩子运行后，复杂排查、架构设计和跨文件变更可直接描述任务，简单问题直接处理。
+Codex 的 `SessionStart` 钩子默认加载自动路由提示。可从 **Review hooks** 或 CLI 的 `/hooks` 信任钩子。Claude Code 按上游方式，通过 `/devflow:mode` 显式进入工作流。
 
-Claude Code 可用 `/devflow:setup 关闭自动 mode` 或 `/devflow:setup 开启自动 mode`。在 Codex 中，将 `$CODEX_HOME/devflow-mode`（默认 `~/.codex/devflow-mode`）设为一行 `off` 可关闭自动路由，改回 `on` 可恢复。两个宿主各自保存设置，新会话生效。随时可用上表的命令手动进入。
+在 Codex 中，将 `$CODEX_HOME/devflow-mode`（默认 `~/.codex/devflow-mode`）设为一行 `off` 可关闭自动路由，改回 `on` 可恢复，新会话生效。
 
 ```text
 查清导入模块为什么漏掉最后一条记录。只做调查，不改代码。
 $devflow:mode 复现最后一条记录丢失，修复后用同一输入验证。只保留本地修改。
 ```
 
-默认在本地交付。每次向 Gerrit 送审前，先确认实际目标和待推送的完整提交集合。[交付规则](docs/delivery.md)
+默认在本地交付。每次向 Gerrit 送审前，先确认实际目标和待推送的完整提交集合。Claude Code 保留上游 PR 工作流，需在任务中明确指定。[交付规则](docs/delivery.md)
 
 ### Codex PR 工作流
 
@@ -62,9 +62,9 @@ $devflow:mode 复现最后一条记录丢失，修复后用同一输入验证。
 
 ### 外部评审
 
-当宿主找不到符合要求的原生评审时，Arena、Eval、Show Me Your Work 和 No Prose 可以调用同一个 OpenAI 兼容网关。运行 `$devflow:setup 外部评审` 或 `/devflow:setup 外部评审`，填写 API 基础地址、凭据环境变量名，以及按优先级排列的模型 ID 和实际模型厂商。Setup 会先用合成输入验证调用。该功能需要 Python 3.9 或更新版本。
+当 Codex 找不到符合要求的原生评审时，Arena、Eval、Show Me Your Work 和 No Prose 可以调用同一个 OpenAI 兼容网关。运行 `$devflow:setup 外部评审`，填写 API 基础地址、凭据环境变量名，以及按优先级排列的模型 ID 和实际模型厂商。Setup 会先用合成输入验证调用。该功能需要 Python 3.9 或更新版本。
 
-开启后，两个宿主从同一份用户配置读取连接，并按各自工作流的范围将候选材料或审计证据提交给该网关。换网关、轮换凭据或调整模型时，重新进入 setup 的外部评审选项即可。Arena 可记录评审缺席，Eval 的确定性检查优先，要求独立审计或盲评的工作流仍需获得有效的异厂商结果。[配置和调用约定](plugins/devflow-codex/skills/mode/references/external-review.md)
+开启后，Codex 按工作流的范围将候选材料或审计证据提交给该网关。换网关、轮换凭据或调整模型时，重新进入 setup 的外部评审选项即可。Arena 可记录评审缺席，Eval 的确定性检查优先，要求独立审计或盲评的工作流仍需获得有效的异厂商结果。[配置和调用约定](plugins/devflow-codex/skills/mode/references/external-review.md)
 
 ## 开发与发布
 
@@ -72,4 +72,4 @@ $devflow:mode 复现最后一条记录丢失，修复后用同一输入验证。
 
 ## 来源与许可
 
-DevFlow 基于 Lauren Tan 的 pstack。插件收录的 pstack 和 cursor-team-kit 内容沿用各自的 MIT 许可。[上游锁定](upstream/lock.json) · [Codex 署名与许可](plugins/devflow-codex/LICENSE) · [Claude Code 署名与许可](plugins/devflow-claude/LICENSE) · [仓库许可](LICENSE)
+DevFlow 基于 Lauren Tan 的 pstack。Claude Code 版取自上游原生插件目录，保留 DevFlow 的命令名和交付规则。插件收录的 pstack 和 cursor-team-kit 内容沿用各自的 MIT 许可。[上游锁定](upstream/lock.json) · [Codex 署名与许可](plugins/devflow-codex/LICENSE) · [Claude Code 署名与许可](plugins/devflow-claude/LICENSE) · [仓库许可](LICENSE)

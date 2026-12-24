@@ -13,7 +13,7 @@
 
 直接修改对应宿主的插件目录。技能、Playbook、钩子、脚本和附件随该目录一起安装。跨宿主的工作流变更需要检查双方的入口、宿主语法和本地资源链接。显式技能调用分别写作 `$devflow:<name>` 和 `/devflow:<name>`。
 
-更新上游时，从选定提交导入原始快照并更新锁定指纹，再审查并手工移植需要的变更。[上游锁定](../upstream/lock.json) · [pstack 源码](https://github.com/cursor/plugins/tree/main/pstack)
+Codex 以 `upstream/pstack` 为参考。Claude Code 以 `upstream/lock.json` 中 `pstackClaudeCode` 锁定的上游原生目录为基线。Claude Code 保留与 Codex 对应的 Playbook 和运行资源，其余工作流内容沿用上游实现。同步时更新对应的锁定指纹，并复核 DevFlow 命名、市场入口和本地交付及 Gerrit 规则。[上游锁定](../upstream/lock.json) · [pstack 源码](https://github.com/cursor/plugins/tree/main/pstack)
 
 ## 本地试装
 
@@ -46,4 +46,4 @@ claude plugin validate --strict "$PWD/plugins/devflow-claude"
 
 ## 发布
 
-两个市场都读取 GitHub 仓库的 `main` 分支。准备新版本时，在同一变更中更新两个插件清单的版本号。`main` 上的插件目录即为市场安装内容，**Validate DevFlow plugins** 以只读权限运行单元测试和 Claude Code 严格校验。[Codex 清单](../plugins/devflow-codex/plugin.json) · [Claude Code 清单](../plugins/devflow-claude/.claude-plugin/plugin.json) · [验证工作流](../.github/workflows/validate-plugins.yml)
+两个市场都读取 GitHub 仓库的 `main` 分支。Codex 版按 DevFlow 版本发布。Claude Code 的两个插件清单跟随锁定的上游版本。`main` 上的插件目录即为市场安装内容，**Validate DevFlow plugins** 以只读权限运行单元测试和 Claude Code 严格校验。[Codex 清单](../plugins/devflow-codex/plugin.json) · [Claude Code 清单](../plugins/devflow-claude/.claude-plugin/plugin.json) · [验证工作流](../.github/workflows/validate-plugins.yml)

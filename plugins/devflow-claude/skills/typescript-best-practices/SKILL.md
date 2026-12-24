@@ -1,11 +1,9 @@
 ---
 name: typescript-best-practices
 description: TypeScript best practices. Use when reading or editing any .ts or .tsx file.
-disable-model-invocation: true
 paths: ["**/*.ts", "**/*.tsx"]
+disable-model-invocation: true
 ---
-
-Read [the Claude Code adapter](../mode/references/claude.md) once per context. Resolve paths from the installed skill directory `${CLAUDE_SKILL_DIR}`.
 
 # TypeScript best practices
 

@@ -4,9 +4,9 @@ description: "Use for \"interrogate\", \"adversarial review\", \"multi-model rev
 disable-model-invocation: true
 ---
 
-Read [the Claude Code adapter](../mode/references/claude.md) once per context. Resolve paths from the installed skill directory `${CLAUDE_SKILL_DIR}`.
-
 # Interrogate
+
+In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in DevFlow skills to Claude Code.
 
 Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
 

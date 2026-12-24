@@ -64,15 +64,16 @@ class NativePlugins(unittest.TestCase):
             with self.subTest(plugin=plugin.name):
                 skills = plugin / "skills"
                 mode = skills / "mode"
-                instructions = (mode / "instructions.md").read_text()
+                entry = "instructions.md" if plugin == CODEX else "SKILL.md"
+                instructions = (mode / entry).read_text()
                 index = instructions.split("## Playbooks\n", 1)[1]
                 files = {p.stem for p in (mode / "playbooks").glob("*.md")}
                 if plugin == CODEX:
                     self.assertEqual(files, playbooks)
                     routes = re.findall(r"\]\(playbooks/([a-z-]+)\.md\)", index)
                 else:
-                    self.assertEqual(len(files), 18)
-                    self.assertEqual(files, playbooks - {"autopilot-full", "autopilot-stack", "babysit", "shipping"})
+                    codex_playbooks = CODEX / "skills/mode/playbooks"
+                    self.assertEqual(files, {p.stem for p in codex_playbooks.glob("*.md")})
                     titles = index.strip().split("\n\n")[-1].rstrip(".").split(", ")
                     routes = [title.lower().replace(" ", "-") for title in titles]
                 self.assertCountEqual(routes, files)
@@ -89,11 +90,11 @@ class NativePlugins(unittest.TestCase):
             with self.subTest(plugin=plugin.name):
                 skills = plugin / "skills"
                 mode = skills / "mode"
-                delivery = (mode / "playbooks/opening-a-pr.md").read_text()
+                filename = "playbooks/opening-a-pr.md" if plugin == CODEX else "references/local-delivery.md"
+                delivery = (mode / filename).read_text()
                 positions = [delivery.index(step) for step in steps]
                 self.assertEqual(positions, sorted(positions))
                 for requirement in (
-                    "It never opens a GitHub or Origin PR.",
                     "isolated worktree off the confirmed base",
                     "If only local work was requested, stop here.",
                     "including dependencies",
@@ -105,85 +106,82 @@ class NativePlugins(unittest.TestCase):
                     "Do not retry automatically or reuse confirmation.",
                 ):
                     self.assertIn(requirement, delivery)
-                self.assertIn(
-                    "Every Gerrit push requires the user's explicit confirmation of the exact preview",
-                    (mode / "instructions.md").read_text(),
-                )
-                for name in ("feature", "bug-fix"):
+                entry = "instructions.md" if plugin == CODEX else "SKILL.md"
+                instructions = (mode / entry).read_text()
+                if plugin == CODEX:
                     self.assertIn(
-                        '"Inconclusive" or wrong-surface is not a pass.',
-                        (mode / "playbooks" / f"{name}.md").read_text(),
+                        "Every Gerrit push requires the user's explicit confirmation of the exact preview",
+                        instructions,
                     )
+                    for name in ("feature", "bug-fix"):
+                        self.assertIn(
+                            '"Inconclusive" or wrong-surface is not a pass.',
+                            (mode / "playbooks" / f"{name}.md").read_text(),
+                        )
+                else:
+                    self.assertIn("including confirmation of the exact destination and commits", instructions)
+                    self.assertIn("explicitly requests that PR workflow", instructions)
+                    upstream_pr = (mode / "playbooks/opening-a-pr.md").read_text()
+                    self.assertIn("gh pr create", upstream_pr)
 
     def test_session_start_mode_setting(self):
-        for plugin, variable, other_variable, root_token in (
-            (CODEX, "CODEX_HOME", "CLAUDE_CONFIG_DIR", "PLUGIN_ROOT"),
-            (CLAUDE, "CLAUDE_CONFIG_DIR", "CODEX_HOME", "CLAUDE_PLUGIN_ROOT"),
-        ):
-            with self.subTest(plugin=plugin.name), tempfile.TemporaryDirectory() as scratch:
-                config = json.loads((plugin / "hooks/hooks.json").read_text())
-                [group] = config["hooks"]["SessionStart"]
-                [hook] = group["hooks"]
-                self.assertRegex("startup", group["matcher"])
-                self.assertEqual(hook["type"], "command")
-                command = shlex.split(
-                    hook["command"].replace("${" + root_token + "}", str(plugin))
-                )
-                self.assertEqual(Path(command[1]), plugin / "hooks/session-start.sh")
-                if plugin == CODEX:
-                    self.assertIn("${PLUGIN_ROOT}/hooks/session-start.ps1", hook["commandWindows"])
-                    self.assertTrue((plugin / "hooks/session-start.ps1").is_file())
-                profile = Path(scratch) / "Active profile"
-                other = Path(scratch) / "Other profile"
-                for directory in (profile, other):
-                    directory.mkdir()
-                (other / "devflow-mode").write_text("off\n")
-                env = {
-                    "HOME": scratch,
-                    "PATH": os.environ["PATH"],
-                    variable: str(profile),
-                    other_variable: str(other),
-                }
-                setting = profile / "devflow-mode"
-                routing = (plugin / "hooks/mode-routing.md").read_text().strip()
-                mode_path = str(plugin / "skills/mode/SKILL.md")
-                for value in (None, b"off\r\n", b"on\n"):
-                    if value is not None:
-                        setting.write_bytes(value)
-                    output = subprocess.check_output(command, env=env, text=True, timeout=10)
-                    if value == b"off\r\n":
-                        self.assertEqual(output, "")
-                    else:
-                        self.assertIn(routing, output)
-                        self.assertIn(mode_path, output)
+        with tempfile.TemporaryDirectory() as scratch:
+            config = json.loads((CODEX / "hooks/hooks.json").read_text())
+            [group] = config["hooks"]["SessionStart"]
+            [hook] = group["hooks"]
+            self.assertRegex("startup", group["matcher"])
+            self.assertEqual(hook["type"], "command")
+            command = shlex.split(
+                hook["command"].replace("${PLUGIN_ROOT}", str(CODEX))
+            )
+            self.assertEqual(Path(command[1]), CODEX / "hooks/session-start.sh")
+            self.assertIn("${PLUGIN_ROOT}/hooks/session-start.ps1", hook["commandWindows"])
+            self.assertTrue((CODEX / "hooks/session-start.ps1").is_file())
+            profile = Path(scratch) / "Active profile"
+            other = Path(scratch) / "Other profile"
+            for directory in (profile, other):
+                directory.mkdir()
+            (other / "devflow-mode").write_text("off\n")
+            env = {
+                "HOME": scratch,
+                "PATH": os.environ["PATH"],
+                "CODEX_HOME": str(profile),
+                "CLAUDE_CONFIG_DIR": str(other),
+            }
+            setting = profile / "devflow-mode"
+            routing = (CODEX / "hooks/mode-routing.md").read_text().strip()
+            mode_path = str(CODEX / "skills/mode/SKILL.md")
+            for value in (None, b"off\r\n", b"on\n"):
+                if value is not None:
+                    setting.write_bytes(value)
+                output = subprocess.check_output(command, env=env, text=True, timeout=10)
+                if value == b"off\r\n":
+                    self.assertEqual(output, "")
+                else:
+                    self.assertIn(routing, output)
+                    self.assertIn(mode_path, output)
 
     def test_external_review_entry_points(self):
-        for plugin in (CODEX, CLAUDE):
-            with self.subTest(plugin=plugin.name):
-                skills = plugin / "skills"
-                setup = (skills / "setup/SKILL.md").read_text()
-                if plugin == CODEX:
-                    self.assertIn(
-                        "Setup section of [external review](../mode/references/external-review.md)",
-                        setup,
-                    )
-                else:
-                    self.assertIn("../mode/references/external-review.md#setup", setup)
-                consumers = {
-                    "arena/SKILL.md": ("arena", "record the skip"),
-                    "mode/playbooks/eval.md": (
-                        "eval",
-                        "skip the judge when deterministic checks decide the outcome",
-                    ),
-                    "show-me-your-work/SKILL.md": ("show-me-your-work", "audit unmet"),
-                    "no-prose/SKILL.md": ("no-prose", "leave the ablation inconclusive"),
-                }
-                for path, (workflow, outcome_rule) in consumers.items():
-                    with self.subTest(workflow=workflow):
-                        text = (skills / path).read_text()
-                        self.assertIn("external-review.md", text)
-                        self.assertIn(f"workflow `{workflow}`", text)
-                        self.assertIn(outcome_rule, text)
+        skills = CODEX / "skills"
+        self.assertIn(
+            "Setup section of [external review](../mode/references/external-review.md)",
+            (skills / "setup/SKILL.md").read_text(),
+        )
+        consumers = {
+            "arena/SKILL.md": ("arena", "record the skip"),
+            "mode/playbooks/eval.md": (
+                "eval",
+                "skip the judge when deterministic checks decide the outcome",
+            ),
+            "show-me-your-work/SKILL.md": ("show-me-your-work", "audit unmet"),
+            "no-prose/SKILL.md": ("no-prose", "leave the ablation inconclusive"),
+        }
+        for path, (workflow, outcome_rule) in consumers.items():
+            with self.subTest(workflow=workflow):
+                text = (skills / path).read_text()
+                self.assertIn("external-review.md", text)
+                self.assertIn(f"workflow `{workflow}`", text)
+                self.assertIn(outcome_rule, text)
 
     def test_bundled_log_helper(self):
         for plugin in (CODEX, CLAUDE):

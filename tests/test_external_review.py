@@ -8,7 +8,7 @@ import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-from native_plugins import CLAUDE, CODEX
+from native_plugins import CODEX
 
 TOKEN = "fake-secret-header"
 FIRST = {"model": "pool/judge:latest", "vendor": "anthropic"}
@@ -276,7 +276,3 @@ class ExternalReview(unittest.TestCase):
         self.cli("status", status="error")
         self.cli("review", batch(), "error")
         self.assertFalse(self.calls)
-
-
-class ClaudeExternalReview(ExternalReview):
-    script = CLAUDE / "skills/mode/scripts/external_review.py"

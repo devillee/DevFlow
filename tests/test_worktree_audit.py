@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from native_plugins import CLAUDE, CODEX
+from native_plugins import CODEX
 
 
 class AuditFixture(unittest.TestCase):
@@ -90,10 +90,6 @@ class WorktreeAudit(AuditFixture):
         self.git("update-ref", "refs/remotes/origin/release", "HEAD")
         row = self.audit("origin/release")
         self.assertEqual((row["MERGED"], row["BUCKET"]), ("unknown", "review"))
-
-
-class ClaudeWorktreeAudit(WorktreeAudit):
-    script = CLAUDE / "skills/mode/scripts/worktree-audit.sh"
 
 
 class CodexOfflineAudit(AuditFixture):

@@ -4,9 +4,9 @@ description: "Apply when designing types, reviewing a function signature, or wri
 disable-model-invocation: true
 ---
 
-Read [the Claude Code adapter](../mode/references/claude.md) once per context. Resolve paths from the installed skill directory `${CLAUDE_SKILL_DIR}`.
-
 # Type System Discipline
+
+In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in DevFlow skills to Claude Code.
 
 Make the compiler reject impossible states, mismatched primitives, and unhandled variants.
 

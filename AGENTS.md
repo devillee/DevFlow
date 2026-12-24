@@ -4,7 +4,7 @@
 
 DevFlow packages engineering workflows for Codex and Claude Code.
 
-- Edit `plugins/devflow-codex/` and `plugins/devflow-claude/` directly. Each directory is a self-contained installable plugin with its own manifest, skills, hooks, and resources.
+- Edit `plugins/devflow-codex/` and `plugins/devflow-claude/` directly. Each directory is a self-contained installable plugin with its own manifest, skills, and resources. The Codex plugin also ships hooks.
 - The Codex and Claude Code marketplace manifests live at `.agents/plugins/marketplace.json` and `.claude-plugin/marketplace.json`.
 - `upstream/` holds pinned pstack and cursor-team-kit snapshots for reference and attribution. Update `upstream/lock.json` when importing a new upstream revision.
 - `tests/` checks the native plugin directories. GitHub Actions runs read-only validation. [Validation workflow](.github/workflows/validate-plugins.yml)
