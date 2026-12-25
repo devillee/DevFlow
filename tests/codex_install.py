@@ -339,7 +339,7 @@ def check_entry(wd, env, cached, name):
         reads.extend([path.parent / "worker.md", cached / "agents/playbook-worker.md"])
     if name in {"devflow:setup", "devflow:arena", "devflow:no-prose", "devflow:show-me-your-work"}:
         reads.append(cached / "skills/mode/references/external-review.md")
-    if name in {"devflow:help", "devflow:setup", "devflow:automate-me"}:
+    if name in {"devflow:mode", "devflow:help", "devflow:setup", "devflow:automate-me"}:
         reads.append(cached / "skills/mode/references/user-input.md")
     if name == "devflow:no-comments":
         reads.append(cached / "agents/comment-sicko.md")

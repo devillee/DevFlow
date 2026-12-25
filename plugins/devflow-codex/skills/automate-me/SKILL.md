@@ -42,7 +42,7 @@ Cross-check across slices before elevating a signal. Patterns seen in 2+ slices 
 
 Mining misses intent that hasn't come up yet. Follow [Codex user input](../mode/references/user-input.md). Ask one round per turn and wait for the user's answers before the next round.
 
-Ask one or two questions with 4-6 options each. Start broad ("Which areas matter most?"). Allow multiple categories, using a numbered list in chat when the picker is single-select. Follow up only on selected areas. After those answers, ask one free-form question about anything the options missed.
+Ask one or two questions with 4-6 options each. Start broad ("Which areas matter most?"). Let the user choose multiple categories. Follow up only on selected areas. After those answers, ask one free-form question about anything the options missed.
 
 Don't dump 20 questions.
 

@@ -45,6 +45,8 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Just do it.** Proceed with reversible work in scope. Use external tools and publish only within the user's authorization.
 
+When you need a decision or approval, ask in chat following [Codex user input](references/user-input.md).
+
 **Delivery.** Default to a local handoff per [Opening a PR](playbooks/opening-a-pr.md). Every Gerrit push requires the user's explicit confirmation of the exact preview, including during autonomous runs.
 
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.

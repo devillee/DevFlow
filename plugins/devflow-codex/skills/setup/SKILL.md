@@ -5,6 +5,8 @@ description: Configure Codex native progress tracking (update_plan), role models
 
 # DevFlow setup
 
+For all setup questions and confirmations, follow [Codex user input](../mode/references/user-input.md).
+
 ## External review
 
 For external review or gateway requests, follow only the Setup section of [external review](../mode/references/external-review.md). During full setup, offer this optional connection separately. Leave it unchanged unless the user opts in.

@@ -30,8 +30,24 @@ class CodexInteraction(unittest.TestCase):
                 self.assertEqual(len(expected), count)
                 current = (SKILLS / path).read_text()
                 self.assertEqual(first_choices(current, heading), expected)
-                self.assertIn("](../mode/references/user-input.md)", current)
 
-    def test_no_cursor_question_calls(self):
+    def test_chat_question_routes(self):
+        guide = SKILLS / "mode/references/user-input.md"
+        for source in (
+            "mode/instructions.md",
+            "setup/SKILL.md",
+            "help/instructions.md",
+            "automate-me/SKILL.md",
+        ):
+            with self.subTest(source=source):
+                path = SKILLS / source
+                links = re.findall(r"\]\(([^)]+user-input\.md)\)", path.read_text())
+                self.assertIn(guide, {(path.parent / link).resolve() for link in links})
+
+    def test_no_question_tools(self):
         for path in SKILLS.rglob("*.md"):
-            self.assertNotRegex(path.read_text(), r"\bAskQuestion\b|allow_multiple:", path)
+            self.assertNotRegex(
+                path.read_text(),
+                r"\b(?:AskQuestion|AskUserQuestion|request_user_input(?:_async)?)\b|allow_multiple:",
+                path,
+            )

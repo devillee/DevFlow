@@ -12,7 +12,7 @@ Preserve existing role labels, model IDs, aliases, slot counts and order. Start 
 
 ### 3. Budget, map, and confirm
 
-**(a) Ask for a budget.** Follow [Codex user input](../mode/references/user-input.md). Offer these exact labels and identify the current budget (default large). During full setup, ask about native progress in the same round. Wait for the budget choice before proposing the mapping. Leave the optional skill offers for steps 7 and 8.
+**(a) Ask for a budget.** Offer these exact labels and identify the current budget (default large). During full setup, ask about native progress in the same round. Wait for the budget choice before proposing the mapping. Leave the optional skill offers for steps 7 and 8.
 
 - `large — xhigh reasoning`
 - `medium — high reasoning`
